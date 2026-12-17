@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دفتر مرور أجهزة الأشعة - الإدارة الهندسية</title>
+  <title>مرور أجهزة الأشعة - الإدارة الهندسية</title>
 
   <!-- خط Cairo العربي لوضوح الواجهة والطباعة الرسمية -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,7 +92,7 @@
         background-color: #ffffff !important;
         background-image: none !important;
         color: #000000 !important;
-        font-size: 10pt;
+        font-size: 12pt;
       }
 
       .no-print {
@@ -189,7 +189,7 @@
 
       <form id="login-form" class="space-y-4" autocomplete="off">
         <div>
-          <label for="login-username" class="block text-xs sm:text-sm font-extrabold text-clinical-ink mb-1.5"> User name </label>
+          <label for="login-username" class="block text-xs sm:text-sm font-extrabold text-clinical-ink mb-1.5"> Username </label>
           <input type="text" id="login-username" required placeholder="أدخل اسم المستخدم"
             class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
         </div>
@@ -303,7 +303,7 @@
                 <label for="device-input" class="block text-sm font-extrabold text-clinical-ink">الجهاز</label>
                 <button type="button" data-open-list-modal="devices"
                   class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
-                  إدارة القوائم والأسماء
+                تعديل
                 </button>
               </div>
               <input type="text" id="device-input" list="devices-datalist" required placeholder="اكتب اسم الجهاز أو اختر من الاقتراحات..."
@@ -320,13 +320,13 @@
                   class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
                   تم المرور على الأجهزة ولا توجد أعطال
                 </button>
-                <button type="button" data-note="صيانة دورية ولا توجد أعطال"
+                <button type="button" data-note="تم عمل صيانة دورية ولا توجد أعطال"
                   class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
-                  صيانة دورية ولا توجد أعطال
+                  تم عمل صيانة دورية ولا توجد أعطال
                 </button>
-                <button type="button" data-note="تم الإصلاح والجهاز يعمل بحالة جيدة"
+                <button type="button" data-note= "يوجد عطل بالجهاز وجاري عمل اللازم"
                   class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
-                  تم الإصلاح والجهاز يعمل بحالة جيدة
+                 يوجد عطل بالجهاز وجاري عمل اللازم
                 </button>
               </div>
 
@@ -343,7 +343,7 @@
                 <label for="engineer-input" class="block text-sm font-extrabold text-clinical-ink">القائم بالمرور</label>
                 <button type="button" data-open-list-modal="engineers"
                   class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
-                  إدارة القوائم والأسماء
+                 تعديل
                 </button>
               </div>
               <div id="saved-engineers-chips" class="flex flex-wrap gap-2"></div>
@@ -356,10 +356,10 @@
             <!-- المسؤول / الحاضر (كتابة حرة + اقتراحات datalist تلقائية) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label for="staff-input" class="block text-sm font-extrabold text-clinical-ink">المسؤول / الحاضر</label>
+                <label for="staff-input" class="block text-sm font-extrabold text-clinical-ink">المسؤول</label>
                 <button type="button" data-open-list-modal="staff"
                   class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
-                  إدارة القوائم والأسماء
+                 تعديل
                 </button>
               </div>
               <input type="text" id="staff-input" list="staff-datalist" required placeholder="اكتب اسم المسؤول أو الفني الحاضر..."
@@ -454,7 +454,7 @@
                   <th class="py-3.5 px-3 font-extrabold w-44">الجهاز</th>
                   <th class="py-3.5 px-3 font-extrabold">الإجراءات / الحالة</th>
                   <th class="py-3.5 px-3 font-extrabold w-44 text-center">القائم بالمرور</th>
-                  <th class="py-3.5 px-3 font-extrabold w-36">المسؤول / الحاضر</th>
+                  <th class="py-3.5 px-3 font-extrabold w-36">المسؤول</th>
                   <th class="py-3.5 px-3 font-extrabold w-20 text-center">حذف</th>
                 </tr>
               </thead>
@@ -495,7 +495,7 @@
           الأجهزة
         </button>
         <button type="button" data-list-category="staff" class="list-cat-tab py-2 px-2 rounded-xl text-clinical-muted hover:text-clinical-ink cursor-pointer">
-          المسؤول / الحاضر
+          المسؤول
         </button>
       </div>
 
