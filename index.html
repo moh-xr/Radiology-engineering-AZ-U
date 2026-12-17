@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دفتر مرور أجهزة الأشعة - الإدارة الهندسية</title>
+
+  <!-- خط Cairo العربي لوضوح الواجهة والطباعة الرسمية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            clinical: {
+              canvas: '#F2F5F8',
+              silver: '#E9EEF4',
+              surface: '#FFFFFF',
+              ink: '#0A1628',
+              muted: '#536278',
+              line: '#DCE4EE',
+              accent: '#006D84',
+              accentHover: '#005366',
+              accentSoft: '#E6F4F7',
+              cobalt: '#0A4D8C',
+              cobaltSoft: '#E8F0F8'
+            }
+          },
+          boxShadow: {
+            apple: '0 10px 30px -10px rgba(10, 22, 40, 0.06), 0 1px 3px 0 rgba(10, 22, 40, 0.04)',
+            float: '0 24px 54px -14px rgba(10, 22, 40, 0.16), 0 4px 12px -2px rgba(10, 22, 40, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F2F5F8;
+      background-image:
+        radial-gradient(circle at 88% 0%, rgba(10, 77, 140, 0.055), transparent 45%),
+        radial-gradient(circle at 12% 16%, rgba(0, 109, 132, 0.06), transparent 48%);
+      color: #0A1628;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .frosted-bar {
+      background-color: rgba(255, 255, 255, 0.84);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+    }
+
+    /* شبكة إدخال تكيفية للموبايل والتابلت واللاب توب */
+    .inspection-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 960px) {
+      .inspection-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem 2rem;
+        align-items: start;
+      }
+
+      .inspection-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* تنسيق الطباعة وتصدير PDF: A4 أفقي وفصل كل تاريخ في صفحة مستقلة بدون توقيعات */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+      }
+
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      .print-container {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+      }
+
+      .print-date-section {
+        display: block !important;
+        width: 100% !important;
+        margin-bottom: 0 !important;
+      }
+
+      .print-date-section + .print-date-section {
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+
+      .print-date-section table {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+        margin-top: 8px;
+      }
+
+      .print-date-section th,
+      .print-date-section td {
+        border: 1px solid #1e293b !important;
+        padding: 6px 8px !important;
+        color: #000000 !important;
+        background-color: #ffffff !important;
+        vertical-align: middle !important;
+      }
+
+      .print-date-section th {
+        background-color: #e2e8f0 !important;
+        font-weight: 800 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .print-date-section tr {
+        page-break-inside: avoid;
+      }
+    }
+
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-clinical-ink">
+
+  <!-- ===================================================================== -->
+  <!-- بوابة تسجيل الدخول الموحدة (User: Service / Password: Service) -->
+  <!-- ===================================================================== -->
+  <div id="login-gate" class="fixed inset-0 z-50 bg-[#E9EEF4]/92 backdrop-blur-xl overflow-y-auto flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-clinical-line shadow-float p-6 sm:p-8 space-y-6 my-auto">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-clinical-accent to-clinical-cobalt text-white mx-auto flex items-center justify-center shadow-xs">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-clinical-ink"> مرور أجهزة الأشعة </h1>
+        <p class="text-xs sm:text-sm text-clinical-muted font-semibold"> الإدارة الهندسية - تسجيل الدخول </p>
+      </div>
+
+      <form id="login-form" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="login-username" class="block text-xs sm:text-sm font-extrabold text-clinical-ink mb-1.5"> User name </label>
+          <input type="text" id="login-username" required placeholder="أدخل اسم المستخدم"
+            class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs sm:text-sm font-extrabold text-clinical-ink mb-1.5"> Password </label>
+          <div class="relative flex items-center">
+            <input type="password" id="login-password" required placeholder="أدخل كلمة المرور"
+              class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 pl-11 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+            <button type="button" id="toggle-password-btn" aria-label="إظهار أو إخفاء كلمة المرور"
+              class="absolute left-2.5 p-2 rounded-xl text-clinical-muted hover:text-clinical-accent hover:bg-clinical-silver/70 transition cursor-pointer">
+              <svg id="eye-open-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-closed-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error-text" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+          اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التحقق والمحاولة مرة أخرى.
+        </p>
+
+        <button type="submit"
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-clinical-cobalt to-clinical-accent hover:brightness-105 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-xs transition cursor-pointer">
+          دخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- التطبيق الرئيسي (شاشتان فقط: تسجيل المرور / القائمة والتصدير) -->
+  <!-- ===================================================================== -->
+  <div id="main-app-wrapper" class="hidden min-h-screen flex flex-col w-full">
+
+    <!-- الشريط العلوي -->
+    <header class="frosted-bar border-b border-clinical-line/90 text-clinical-ink sticky top-0 z-30 no-print w-full">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-2xl bg-clinical-accentSoft border border-clinical-accent/20 text-clinical-accent flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg lg:text-xl font-extrabold text-clinical-ink leading-tight truncate">دفتر مرور أجهزة الأشعة</h1>
+              <p class="text-xs text-clinical-muted font-semibold truncate">الإدارة الهندسية</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <!-- مؤشر حالة بسيط وهادئ للمزامنة -->
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-clinical-line text-xs font-bold text-clinical-ink" title="حالة الحفظ والمزامنة">
+              <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span id="sync-status-label">محلي</span>
+            </div>
+
+            <button type="button" id="logout-btn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-clinical-silver/70 border border-clinical-line text-xs font-extrabold text-clinical-ink transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-clinical-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span>تسجيل خروج</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- التبويبات الرئيسية (شاشتان فقط) -->
+        <nav class="grid grid-cols-2 gap-1.5 bg-clinical-silver/85 p-1 rounded-2xl border border-clinical-line" role="tablist">
+          <button type="button" id="nav-tab-entry" data-tab="entry"
+            class="tab-btn py-2.5 lg:py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-clinical-ink shadow-2xs border border-clinical-line/70 transition cursor-pointer">
+            تسجيل المرور
+          </button>
+          <button type="button" id="nav-tab-list" data-tab="list"
+            class="tab-btn py-2.5 lg:py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-clinical-muted hover:text-clinical-ink transition cursor-pointer">
+            القائمة والتصدير (<span id="records-count-badge">0</span>)
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- حاوية إشعارات التنبيه العائمة -->
+    <div id="toast-area" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
+
+      <!-- =============================================================== -->
+      <!-- الشاشة الأولى: تسجيل المرور (خانات كتابة حرة باقتراحات تلقائية) -->
+      <!-- =============================================================== -->
+      <section id="view-entry" class="space-y-4 no-print">
+        <form id="inspection-form" class="bg-white rounded-3xl border border-clinical-line shadow-apple p-5 sm:p-7 lg:p-8 inspection-layout">
+
+          <!-- العمود الأول: التاريخ + الجهاز + الإجراءات -->
+          <div class="space-y-5">
+            <!-- التاريخ -->
+            <div class="space-y-2">
+              <label for="inspection-date" class="block text-sm font-extrabold text-clinical-ink">التاريخ</label>
+              <input type="date" id="inspection-date" required
+                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+            </div>
+
+            <!-- الجهاز (كتابة حرة + اقتراحات datalist تلقائية) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="device-input" class="block text-sm font-extrabold text-clinical-ink">الجهاز</label>
+                <button type="button" data-open-list-modal="devices"
+                  class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
+                  إدارة القوائم والأسماء
+                </button>
+              </div>
+              <input type="text" id="device-input" list="devices-datalist" required placeholder="اكتب اسم الجهاز أو اختر من الاقتراحات..."
+                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+              <datalist id="devices-datalist"></datalist>
+            </div>
+
+            <!-- الإجراءات / الحالة + صياغات سريعة -->
+            <div class="space-y-2.5">
+              <label for="procedure-input" class="block text-sm font-extrabold text-clinical-ink">الإجراءات / الحالة</label>
+
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-note="تم المرور على الأجهزة ولا توجد أعطال"
+                  class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
+                  تم المرور على الأجهزة ولا توجد أعطال
+                </button>
+                <button type="button" data-note="صيانة دورية ولا توجد أعطال"
+                  class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
+                  صيانة دورية ولا توجد أعطال
+                </button>
+                <button type="button" data-note="تم الإصلاح والجهاز يعمل بحالة جيدة"
+                  class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
+                  تم الإصلاح والجهاز يعمل بحالة جيدة
+                </button>
+              </div>
+
+              <textarea id="procedure-input" rows="3" required placeholder="اكتب الإجراء الذي تم على الجهاز أو تفاصيل العطل والمتابعة..."
+                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition"></textarea>
+            </div>
+          </div>
+
+          <!-- العمود الثاني: القائم بالمرور + المسؤول / الحاضر -->
+          <div class="space-y-5">
+            <!-- القائم بالمرور (اختيار متعدد من المحفوظ + كتابة حرة تدعم أكثر من اسم) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="engineer-input" class="block text-sm font-extrabold text-clinical-ink">القائم بالمرور</label>
+                <button type="button" data-open-list-modal="engineers"
+                  class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
+                  إدارة القوائم والأسماء
+                </button>
+              </div>
+              <div id="saved-engineers-chips" class="flex flex-wrap gap-2"></div>
+              <input type="text" id="engineer-input" list="engineers-datalist" required placeholder="اختر من الأسماء أو اكتب مثال: محمد أحمد + أحمد سامي"
+                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+              <datalist id="engineers-datalist"></datalist>
+              <p class="text-[11px] sm:text-xs text-clinical-muted">يمكنك اختيار اسم أو أكثر من الأسماء المحفوظة أو كتابتها مباشرة مفصولة بعلامة <strong>+</strong> أو فاصلة <strong>،</strong></p>
+            </div>
+
+            <!-- المسؤول / الحاضر (كتابة حرة + اقتراحات datalist تلقائية) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="staff-input" class="block text-sm font-extrabold text-clinical-ink">المسؤول / الحاضر</label>
+                <button type="button" data-open-list-modal="staff"
+                  class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
+                  إدارة القوائم والأسماء
+                </button>
+              </div>
+              <input type="text" id="staff-input" list="staff-datalist" required placeholder="اكتب اسم المسؤول أو الفني الحاضر..."
+                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+              <datalist id="staff-datalist"></datalist>
+            </div>
+          </div>
+
+          <!-- زر حفظ المرور -->
+          <div class="inspection-full pt-1">
+            <button type="submit" id="save-record-btn"
+              class="w-full py-3.5 lg:py-4 px-6 rounded-2xl bg-gradient-to-l from-clinical-cobalt to-clinical-accent hover:brightness-105 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-xs transition cursor-pointer">
+              حفظ المرور
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- الشاشة الثانية: القائمة والتصدير -->
+      <!-- =============================================================== -->
+      <section id="view-list" class="hidden space-y-4 sm:space-y-5">
+
+        <!-- شريط الفلاتر وأزرار التصدير -->
+        <div class="bg-white rounded-3xl border border-clinical-line shadow-apple p-5 sm:p-6 space-y-4 no-print">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-clinical-ink">القائمة والتصدير</h2>
+              <p class="text-xs text-clinical-muted font-semibold mt-0.5">تصفية السجلات وتصديرها بصيغة Excel أو طباعة PDF (A4 أفقي)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="export-excel-btn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer">
+                تصدير Excel
+              </button>
+              <button type="button" id="export-pdf-btn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-l from-clinical-cobalt to-clinical-accent hover:brightness-105 text-white shadow-xs transition cursor-pointer">
+                طباعة / تصدير PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- فلاتر الشهر والتاريخ والقائم بالمرور والجهاز والبحث -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-4 border-t border-clinical-line">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="filter-month" class="block text-xs font-bold text-clinical-muted">تصفية حسب الشهر</label>
+                <button type="button" id="clear-month-btn" class="text-[11px] font-extrabold text-clinical-accent hover:underline cursor-pointer">كل الشهور</button>
+              </div>
+              <input type="month" id="filter-month"
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="filter-date" class="block text-xs font-bold text-clinical-muted">تاريخ محدد</label>
+                <button type="button" id="clear-date-btn" class="text-[11px] font-extrabold text-clinical-accent hover:underline cursor-pointer">الكل</button>
+              </div>
+              <input type="date" id="filter-date"
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+            </div>
+
+            <div>
+              <label for="filter-inspector" class="block text-xs font-bold text-clinical-muted mb-1">القائم بالمرور</label>
+              <input type="text" id="filter-inspector" list="filter-inspectors-datalist" placeholder="كل القائمين بالمرور"
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+              <datalist id="filter-inspectors-datalist"></datalist>
+            </div>
+
+            <div>
+              <label for="filter-device" class="block text-xs font-bold text-clinical-muted mb-1">الجهاز</label>
+              <input type="text" id="filter-device" list="filter-devices-datalist" placeholder="كل الأجهزة"
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+              <datalist id="filter-devices-datalist"></datalist>
+            </div>
+
+            <div>
+              <label for="filter-search" class="block text-xs font-bold text-clinical-muted mb-1">بحث عام</label>
+              <input type="text" id="filter-search" placeholder="ابحث في الإجراء أو المسؤول..."
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- عرض الشاشة العادية (جدول موحد مجمّع بالتاريخ) -->
+        <div class="bg-white rounded-3xl border border-clinical-line shadow-apple p-4 sm:p-6 no-print">
+          <div class="overflow-x-auto w-full rounded-2xl border border-clinical-line">
+            <table class="w-full min-w-[680px] text-right border-collapse">
+              <thead>
+                <tr class="bg-[#F6F9FC] text-clinical-ink border-b border-clinical-line text-xs sm:text-sm">
+                  <th class="py-3.5 px-3 font-extrabold w-28 text-center">التاريخ</th>
+                  <th class="py-3.5 px-3 font-extrabold w-44">الجهاز</th>
+                  <th class="py-3.5 px-3 font-extrabold">الإجراءات / الحالة</th>
+                  <th class="py-3.5 px-3 font-extrabold w-44 text-center">القائم بالمرور</th>
+                  <th class="py-3.5 px-3 font-extrabold w-36">المسؤول / الحاضر</th>
+                  <th class="py-3.5 px-3 font-extrabold w-20 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="screen-records-tbody" class="divide-y divide-slate-200/80 text-xs sm:text-sm">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- حاوية الطباعة الرسمية (كل تاريخ في جدول وقسم مستقل بفاصل صفحة page-break-before: always بدون توقيعات) -->
+        <div id="print-sections-container" class="print-only print-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة إدارة القوائم والأسماء (إضافة / تعديل / حذف) -->
+  <!-- ===================================================================== -->
+  <div id="lists-modal" class="hidden fixed inset-0 z-50 bg-clinical-ink/35 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl shadow-float border border-clinical-line max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 border-b border-clinical-line pb-3">
+        <div>
+          <h3 id="lists-modal-title" class="text-base sm:text-lg font-extrabold text-clinical-ink">إدارة القوائم والأسماء</h3>
+          <p class="text-xs text-clinical-muted">إضافة أو تعديل أو حذف العناصر وحفظها تلقائياً</p>
+        </div>
+        <button type="button" id="close-lists-modal-btn"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold border border-clinical-line text-clinical-muted hover:text-clinical-ink hover:bg-clinical-silver/60 cursor-pointer">
+          إغلاق
+        </button>
+      </div>
+
+      <!-- أزرار التبديل بين القوائم الثلاث داخل النافذة -->
+      <div class="grid grid-cols-3 gap-1.5 bg-clinical-silver/80 p-1 rounded-2xl border border-clinical-line text-xs font-extrabold">
+        <button type="button" data-list-category="engineers" class="list-cat-tab py-2 px-2 rounded-xl bg-white text-clinical-ink shadow-2xs cursor-pointer">
+          القائمون بالمرور
+        </button>
+        <button type="button" data-list-category="devices" class="list-cat-tab py-2 px-2 rounded-xl text-clinical-muted hover:text-clinical-ink cursor-pointer">
+          الأجهزة
+        </button>
+        <button type="button" data-list-category="staff" class="list-cat-tab py-2 px-2 rounded-xl text-clinical-muted hover:text-clinical-ink cursor-pointer">
+          المسؤول / الحاضر
+        </button>
+      </div>
+
+      <!-- إضافة عنصر جديد -->
+      <form id="add-list-item-form" class="flex gap-2">
+        <input type="text" id="new-list-item-input" required placeholder="اكتب اسماً أو جهازاً جديداً..."
+          class="flex-1 rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-2.5 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+        <button type="submit"
+          class="px-4 py-2.5 rounded-2xl bg-gradient-to-l from-clinical-cobalt to-clinical-accent text-white text-xs sm:text-sm font-extrabold hover:brightness-105 cursor-pointer shrink-0">
+          إضافة
+        </button>
+      </form>
+
+      <!-- قائمة العناصر المحفوظة -->
+      <div id="list-items-container" class="flex-1 overflow-y-auto divide-y divide-clinical-line border border-clinical-line rounded-2xl bg-[#F8FAFC]/60"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة تأكيد الحذف -->
+  <!-- ===================================================================== -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-clinical-ink/35 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl shadow-float border border-clinical-line max-w-xs w-full p-5 space-y-4">
+      <h3 class="text-base font-extrabold text-clinical-ink">تأكيد الحذف</h3>
+      <p class="text-xs sm:text-sm text-clinical-muted">هل أنت متأكد من حذف هذا السجل؟</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancel-delete-btn" class="px-4 py-2 rounded-xl text-xs font-bold border border-clinical-line text-clinical-ink hover:bg-clinical-silver/60 cursor-pointer">
+          إلغاء
+        </button>
+        <button type="button" id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-red-600 text-white hover:bg-red-700 cursor-pointer">
+          حذف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- منطق التطبيق والمزامنة السحابية عبر Firebase Realtime Database REST -->
+  <!-- ===================================================================== -->
+  <script>
+    const FIREBASE_DB_URL = "https://radiology-7c053-default-rtdb.firebaseio.com";
+
+    const UNIFIED_USER = 'Service';
+    const UNIFIED_PASS = 'Service';
+    const AUTH_STORAGE_KEY = 'rad_log_unified_auth_v4';
+    const RECORDS_STORAGE_KEY = 'rad_log_records_v4';
+    const LISTS_STORAGE_KEY = 'rad_log_custom_lists_v1';
+
+    // قوائم افتراضية فارغة ليضيف المستخدم أسماءه وأجهزته بنفسه من داخل التطبيق
+    const EMPTY_LISTS = {
+      engineers: [],
+      devices: [],
+      staff: []
+    };
+
+    let records = loadLocalRecords();
+    let customLists = loadLocalLists();
+    let activeListCategory = 'engineers';
+    let pendingDeleteId = null;
+
+    function isFirebaseConfigured() {
+      return (
+        typeof FIREBASE_DB_URL === 'string' &&
+        FIREBASE_DB_URL.trim() !== '' &&
+        FIREBASE_DB_URL !== 'YOUR_FIREBASE_DB_URL' &&
+        FIREBASE_DB_URL.startsWith('http')
+      );
+    }
+
+    function getFirebaseBaseUrl() {
+      return FIREBASE_DB_URL.replace(/\/+$/, '');
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('sync-status-dot');
+      const label = document.getElementById('sync-status-label');
+      if (!dot || !label) return;
+      if (mode === 'synced') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        label.textContent = text || 'متزامن';
+      } else if (mode === 'syncing') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse';
+        label.textContent = text || 'جاري المزامنة';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        label.textContent = text || 'محلي';
+      }
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+    }
+
+    function loadLocalRecords() {
+      try {
+        const raw = localStorage.getItem(RECORDS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalRecords() {
+      try {
+        localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.warn('Local storage error:', e);
+      }
+    }
+
+    function loadLocalLists() {
+      try {
+        const raw = localStorage.getItem(LISTS_STORAGE_KEY);
+        if (!raw) return { engineers: [], devices: [], staff: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          engineers: Array.isArray(parsed?.engineers) ? parsed.engineers : [],
+          devices: Array.isArray(parsed?.devices) ? parsed.devices : [],
+          staff: Array.isArray(parsed?.staff) ? parsed.staff : []
+        };
+      } catch (e) {
+        return { engineers: [], devices: [], staff: [] };
+      }
+    }
+
+    function saveLocalLists() {
+      try {
+        localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(customLists));
+      } catch (e) {
+        console.warn('Lists local storage error:', e);
+      }
+    }
+
+    function sortRecords(list) {
+      return list.slice().sort((a, b) => {
+        const cmpDate = String(b.date || '').localeCompare(String(a.date || ''));
+        if (cmpDate !== 0) return cmpDate;
+        return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+      });
+    }
+
+    function splitInspectorNames(rawText) {
+      return String(rawText || '')
+        .split(/[+،,]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    // =========================================================================
+    // المزامنة التلقائية في الخلفية عبر Firebase Realtime Database REST API
+    // =========================================================================
+    async function fetchRecordsFromFirebase() {
+      if (!isFirebaseConfigured()) {
+        setSyncStatus('local', 'محلي');
+        return;
+      }
+
+      setSyncStatus('syncing', 'جاري المزامنة');
+      try {
+        const [recRes, listsRes] = await Promise.all([
+          fetch(`${getFirebaseBaseUrl()}/records.json`, { method: 'GET' }),
+          fetch(`${getFirebaseBaseUrl()}/lists.json`, { method: 'GET' })
+        ]);
+        if (!recRes.ok) throw new Error('GET failed');
+        const data = await recRes.json();
+
+        const remoteList = [];
+        if (data && typeof data === 'object') {
+          Object.keys(data).forEach((key) => {
+            const item = data[key];
+            if (item && typeof item === 'object') {
+              remoteList.push({
+                id: item.id || key,
+                date: item.date || getTodayDate(),
+                device: item.device || '',
+                procedure: item.procedure || '',
+                engineer: item.engineer || '',
+                staff: item.staff || '',
+                createdAt: item.createdAt || ''
+              });
+            }
+          });
+        }
+
+        if (listsRes && listsRes.ok) {
+          const remoteLists = await listsRes.json();
+          if (remoteLists && typeof remoteLists === 'object') {
+            const mergedEngineers = Array.from(new Set([
+              ...(Array.isArray(remoteLists.engineers) ? remoteLists.engineers : []),
+              ...customLists.engineers
+            ]));
+            const mergedDevices = Array.from(new Set([
+              ...(Array.isArray(remoteLists.devices) ? remoteLists.devices : []),
+              ...customLists.devices
+            ]));
+            const mergedStaff = Array.from(new Set([
+              ...(Array.isArray(remoteLists.staff) ? remoteLists.staff : []),
+              ...customLists.staff
+            ]));
+            customLists = {
+              engineers: mergedEngineers,
+              devices: mergedDevices,
+              staff: mergedStaff
+            };
+            saveLocalLists();
+          }
+        }
+
+        records = sortRecords(remoteList);
+        saveLocalRecords();
+        renderAll();
+        setSyncStatus('synced', 'متزامن');
+      } catch (err) {
+        console.warn('Firebase fetch fallback to local:', err);
+        setSyncStatus('local', 'محلي');
+      }
+    }
+
+    async function putListsToFirebase() {
+      if (!isFirebaseConfigured()) return;
+      setSyncStatus('syncing', 'جاري الحفظ');
+      try {
+        const res = await fetch(`${getFirebaseBaseUrl()}/lists.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(customLists)
+        });
+        if (!res.ok) throw new Error('PUT lists failed');
+        setSyncStatus('synced', 'متزامن');
+      } catch (err) {
+        console.warn('Firebase lists PUT failed, kept locally:', err);
+        setSyncStatus('local', 'محلي');
+      }
+    }
+
+    async function putRecordToFirebase(record) {
+      if (!isFirebaseConfigured()) return;
+      setSyncStatus('syncing', 'جاري الحفظ');
+      try {
+        const res = await fetch(`${getFirebaseBaseUrl()}/records/${encodeURIComponent(record.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('PUT failed');
+        setSyncStatus('synced', 'متزامن');
+      } catch (err) {
+        console.warn('Firebase PUT failed, kept locally:', err);
+        setSyncStatus('local', 'محلي');
+      }
+    }
+
+    async function deleteRecordFromFirebase(recordId) {
+      if (!isFirebaseConfigured()) return;
+      setSyncStatus('syncing', 'جاري الحذف');
+      try {
+        const res = await fetch(`${getFirebaseBaseUrl()}/records/${encodeURIComponent(recordId)}.json`, {
+          method: 'DELETE'
+        });
+        if (!res.ok) throw new Error('DELETE failed');
+        setSyncStatus('synced', 'متزامن');
+      } catch (err) {
+        console.warn('Firebase DELETE failed:', err);
+        setSyncStatus('local', 'محلي');
+      }
+    }
+
+    // =========================================================================
+    // تحديث الاقتراحات التلقائية (datalists) وأزرار اختيار القائمين بالمرور
+    // =========================================================================
+    function updateDatalists() {
+      const devicesSet = new Set(customLists.devices);
+      const engineersSet = new Set(customLists.engineers);
+      const staffSet = new Set(customLists.staff);
+
+      records.forEach((rec) => {
+        if (rec.device) devicesSet.add(rec.device);
+        if (rec.engineer) {
+          splitInspectorNames(rec.engineer).forEach((name) => engineersSet.add(name));
+          engineersSet.add(rec.engineer);
+        }
+        if (rec.staff) staffSet.add(rec.staff);
+      });
+
+      const deviceArr = Array.from(devicesSet);
+      const engineerArr = Array.from(engineersSet);
+      const staffArr = Array.from(staffSet);
+
+      populateDatalist('devices-datalist', deviceArr);
+      populateDatalist('engineers-datalist', engineerArr);
+      populateDatalist('staff-datalist', staffArr);
+      populateDatalist('filter-devices-datalist', deviceArr);
+      populateDatalist('filter-inspectors-datalist', engineerArr);
+      renderSavedEngineerChips();
+    }
+
+    function renderSavedEngineerChips() {
+      const container = document.getElementById('saved-engineers-chips');
+      const input = document.getElementById('engineer-input');
+      if (!container || !input) return;
+
+      container.innerHTML = '';
+      if (!customLists.engineers || customLists.engineers.length === 0) return;
+
+      const selectedNames = splitInspectorNames(input.value);
+
+      customLists.engineers.forEach((name) => {
+        const isSelected = selectedNames.includes(name);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = name;
+        btn.className = isSelected
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-clinical-accent text-white border border-clinical-accent transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#F8FAFC] text-clinical-ink border border-clinical-line hover:border-clinical-accent hover:text-clinical-accent transition cursor-pointer';
+
+        btn.addEventListener('click', () => {
+          const currentList = splitInspectorNames(input.value);
+          const idx = currentList.indexOf(name);
+          if (idx >= 0) {
+            currentList.splice(idx, 1);
+          } else {
+            currentList.push(name);
+          }
+          input.value = currentList.join(' + ');
+          renderSavedEngineerChips();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function populateDatalist(elementId, values) {
+      const dl = document.getElementById(elementId);
+      if (!dl) return;
+      dl.innerHTML = '';
+      values.forEach((val) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        dl.appendChild(opt);
+      });
+    }
+
+    // =========================================================================
+    // إدارة القوائم والأسماء (إضافة / تعديل / حذف)
+    // =========================================================================
+    function getCategoryLabel(cat) {
+      if (cat === 'devices') return 'الأجهزة';
+      if (cat === 'staff') return 'المسؤول / الحاضر';
+      return 'القائمون بالمرور';
+    }
+
+    function openListsModal(category) {
+      activeListCategory = category || 'engineers';
+      document.getElementById('lists-modal-title').textContent = `إدارة القوائم والأسماء - ${getCategoryLabel(activeListCategory)}`;
+      document.getElementById('new-list-item-input').placeholder =
+        activeListCategory === 'devices'
+          ? 'اكتب اسم جهاز الأشعة...'
+          : 'اكتب الاسم...';
+
+      document.querySelectorAll('.list-cat-tab').forEach((tab) => {
+        const isCurrent = tab.getAttribute('data-list-category') === activeListCategory;
+        tab.className = isCurrent
+          ? 'list-cat-tab py-2 px-2 rounded-xl bg-white text-clinical-ink shadow-2xs cursor-pointer'
+          : 'list-cat-tab py-2 px-2 rounded-xl text-clinical-muted hover:text-clinical-ink cursor-pointer';
+      });
+
+      renderListsModalItems();
+      document.getElementById('lists-modal').classList.remove('hidden');
+      document.getElementById('new-list-item-input').focus();
+    }
+
+    function renderListsModalItems() {
+      const container = document.getElementById('list-items-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const list = customLists[activeListCategory] || [];
+      if (list.length === 0) {
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'p-6 text-center text-xs sm:text-sm font-bold text-clinical-muted';
+        emptyDiv.textContent = `لا توجد عناصر محفوظة في قائمة "${getCategoryLabel(activeListCategory)}" بعد. أضف أول عنصر من الأعلى.`;
+        container.appendChild(emptyDiv);
+        return;
+      }
+
+      list.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-4 py-2.5 bg-white/80 hover:bg-white transition';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'text-xs sm:text-sm font-bold text-clinical-ink flex-1 break-words';
+        nameSpan.textContent = item;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'flex items-center gap-1.5 shrink-0';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.textContent = 'تعديل';
+        editBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-clinical-cobalt hover:bg-clinical-cobaltSoft transition cursor-pointer';
+        editBtn.addEventListener('click', () => {
+          row.innerHTML = '';
+          const editInput = document.createElement('input');
+          editInput.type = 'text';
+          editInput.value = item;
+          editInput.className = 'flex-1 rounded-xl border border-clinical-accent bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-clinical-ink outline-none';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.textContent = 'حفظ';
+          saveBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-clinical-accent text-white hover:brightness-105 transition cursor-pointer';
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.textContent = 'إلغاء';
+          cancelBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold border border-clinical-line text-clinical-muted hover:text-clinical-ink transition cursor-pointer';
+
+          const commitEdit = async () => {
+            const updatedVal = editInput.value.trim();
+            if (!updatedVal) {
+              showToast('لا يمكن أن يكون الاسم فارغاً', 'error');
+              return;
+            }
+            const currentArr = customLists[activeListCategory].slice();
+            currentArr[index] = updatedVal;
+            customLists[activeListCategory] = Array.from(new Set(currentArr));
+            saveLocalLists();
+            updateDatalists();
+            renderListsModalItems();
+            showToast('تم تحديث العنصر');
+            await putListsToFirebase();
+          };
+
+          saveBtn.addEventListener('click', commitEdit);
+          editInput.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              commitEdit();
+            }
+          });
+          cancelBtn.addEventListener('click', () => renderListsModalItems());
+
+          row.appendChild(editInput);
+          row.appendChild(saveBtn);
+          row.appendChild(cancelBtn);
+          editInput.focus();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = 'حذف';
+        delBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 transition cursor-pointer';
+        delBtn.addEventListener('click', async () => {
+          customLists[activeListCategory] = customLists[activeListCategory].filter((_, i) => i !== index);
+          saveLocalLists();
+          updateDatalists();
+          renderListsModalItems();
+          showToast('تم حذف العنصر');
+          await putListsToFirebase();
+        });
+
+        actionsDiv.appendChild(editBtn);
+        actionsDiv.appendChild(delBtn);
+        row.appendChild(nameSpan);
+        row.appendChild(actionsDiv);
+        container.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // تصفية السجلات وتجميعها حسب التاريخ
+    // =========================================================================
+    function getFilteredRecords() {
+      const monthVal = document.getElementById('filter-month').value;
+      const dateVal = document.getElementById('filter-date').value;
+      const inspectorVal = document.getElementById('filter-inspector').value.trim().toLowerCase();
+      const deviceVal = document.getElementById('filter-device').value.trim().toLowerCase();
+      const query = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      return sortRecords(records).filter((rec) => {
+        const matchMonth = !monthVal || String(rec.date || '').startsWith(monthVal);
+        const matchDate = !dateVal || String(rec.date || '') === dateVal;
+        const matchInspector = !inspectorVal || String(rec.engineer || '').toLowerCase().includes(inspectorVal);
+        const matchDevice = !deviceVal || String(rec.device || '').toLowerCase().includes(deviceVal);
+        const matchSearch = !query ||
+          String(rec.device || '').toLowerCase().includes(query) ||
+          String(rec.procedure || '').toLowerCase().includes(query) ||
+          String(rec.engineer || '').toLowerCase().includes(query) ||
+          String(rec.staff || '').toLowerCase().includes(query) ||
+          String(rec.date || '').toLowerCase().includes(query);
+        return matchMonth && matchDate && matchInspector && matchDevice && matchSearch;
+      });
+    }
+
+    function groupRecordsByDate(list) {
+      const groups = [];
+      const map = new Map();
+      list.forEach((rec) => {
+        const d = rec.date || getTodayDate();
+        if (!map.has(d)) {
+          const group = { date: d, items: [] };
+          map.set(d, group);
+          groups.push(group);
+        }
+        map.get(d).items.push(rec);
+      });
+      return groups;
+    }
+
+    function getUniqueInspectorsForGroup(items) {
+      const names = [];
+      items.forEach((rec) => {
+        splitInspectorNames(rec.engineer).forEach((name) => {
+          if (!names.includes(name)) names.push(name);
+        });
+      });
+      return names.length > 0 ? names : ['—'];
+    }
+
+    // =========================================================================
+    // عرض الجدول على الشاشة + أقسام الطباعة المنفصلة لكل يوم (بدون توقيعات)
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('records-count-badge').textContent = records.length;
+      updateDatalists();
+      renderRecordsTable();
+      renderPrintSections();
+    }
+
+    function renderRecordsTable() {
+      const tbody = document.getElementById('screen-records-tbody');
+      if (!tbody) return;
+
+      const filtered = getFilteredRecords();
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'py-10 text-center text-clinical-muted font-bold';
+        td.textContent = records.length === 0
+          ? 'لا توجد سجلات مرور مسجلة حتى الآن.'
+          : 'لا توجد سجلات مطابقة للتصفية الحالية.';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      const dateGroups = groupRecordsByDate(filtered);
+
+      dateGroups.forEach((group) => {
+        const span = group.items.length;
+        const inspectors = getUniqueInspectorsForGroup(group.items);
+
+        group.items.forEach((rec, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/90 transition';
+
+          if (idx === 0) {
+            const tdDate = document.createElement('td');
+            tdDate.rowSpan = span;
+            tdDate.className = 'py-3 px-2.5 font-extrabold text-clinical-ink whitespace-nowrap align-middle text-center bg-[#F8FAFC] border-l border-clinical-line';
+            tdDate.textContent = group.date;
+            tr.appendChild(tdDate);
+          }
+
+          const tdDevice = document.createElement('td');
+          tdDevice.className = 'py-3 px-2.5 font-extrabold text-clinical-accent';
+          tdDevice.textContent = rec.device;
+          tr.appendChild(tdDevice);
+
+          const tdProc = document.createElement('td');
+          tdProc.className = 'py-3 px-2.5 text-clinical-ink';
+          if (rec.procedure && rec.procedure.includes('عطل') && !rec.procedure.includes('لا توجد أعطال')) {
+            tdProc.classList.add('font-bold', 'text-amber-800');
+          }
+          tdProc.textContent = rec.procedure;
+          tr.appendChild(tdProc);
+
+          if (idx === 0) {
+            const tdEng = document.createElement('td');
+            tdEng.rowSpan = span;
+            tdEng.className = 'py-3 px-2.5 font-extrabold text-clinical-ink text-center align-middle bg-[#F8FAFC] border-x border-clinical-line leading-relaxed';
+            inspectors.forEach((name, i) => {
+              const line = document.createElement('div');
+              line.textContent = i < inspectors.length - 1 ? `${name}،` : name;
+              tdEng.appendChild(line);
+            });
+            tr.appendChild(tdEng);
+          }
+
+          const tdStaff = document.createElement('td');
+          tdStaff.className = 'py-3 px-2.5 font-semibold text-clinical-ink';
+          tdStaff.textContent = rec.staff;
+          tr.appendChild(tdStaff);
+
+          const tdDel = document.createElement('td');
+          tdDel.className = 'py-3 px-2.5 text-center whitespace-nowrap';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'حذف';
+          delBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 transition cursor-pointer';
+          delBtn.addEventListener('click', () => {
+            pendingDeleteId = rec.id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+          });
+          tdDel.appendChild(delBtn);
+          tr.appendChild(tdDel);
+
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    function renderPrintSections() {
+      const container = document.getElementById('print-sections-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) return;
+
+      const dateGroups = groupRecordsByDate(filtered);
+
+      dateGroups.forEach((group) => {
+        const section = document.createElement('div');
+        section.className = 'print-date-section';
+
+        // ترويسة بسيطة لكل يوم بدون أي توقيعات في الأسفل
+        const header = document.createElement('div');
+        header.className = 'pb-2 border-b-2 border-slate-900 flex justify-between items-end';
+
+        const titleWrap = document.createElement('div');
+        const h1 = document.createElement('h1');
+        h1.className = 'text-base font-extrabold';
+        h1.textContent = 'دفتر مرور أجهزة الأشعة - الإدارة الهندسية';
+        titleWrap.appendChild(h1);
+
+        const metaWrap = document.createElement('div');
+        metaWrap.className = 'text-xs font-bold text-left';
+        metaWrap.textContent = `تاريخ المرور: ${group.date}  |  عدد الأجهزة: ${group.items.length}`;
+
+        header.appendChild(titleWrap);
+        header.appendChild(metaWrap);
+        section.appendChild(header);
+
+        const table = document.createElement('table');
+        const thead = document.createElement('thead');
+        thead.innerHTML = `
+          <tr>
+            <th style="width: 110px; text-align: center;">التاريخ</th>
+            <th style="width: 180px;">الجهاز</th>
+            <th>الإجراءات / الحالة</th>
+            <th style="width: 170px; text-align: center;">القائم بالمرور</th>
+            <th style="width: 140px;">المسؤول / الحاضر</th>
+          </tr>
+        `;
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        const span = group.items.length;
+        const inspectors = getUniqueInspectorsForGroup(group.items);
+
+        group.items.forEach((rec, idx) => {
+          const tr = document.createElement('tr');
+
+          if (idx === 0) {
+            const tdDate = document.createElement('td');
+            tdDate.rowSpan = span;
+            tdDate.style.textAlign = 'center';
+            tdDate.style.fontWeight = '800';
+            tdDate.textContent = group.date;
+            tr.appendChild(tdDate);
+          }
+
+          const tdDevice = document.createElement('td');
+          tdDevice.style.fontWeight = '700';
+          tdDevice.textContent = rec.device;
+          tr.appendChild(tdDevice);
+
+          const tdProc = document.createElement('td');
+          tdProc.textContent = rec.procedure;
+          tr.appendChild(tdProc);
+
+          if (idx === 0) {
+            const tdEng = document.createElement('td');
+            tdEng.rowSpan = span;
+            tdEng.style.textAlign = 'center';
+            tdEng.style.fontWeight = '700';
+            inspectors.forEach((name, i) => {
+              const line = document.createElement('div');
+              line.textContent = i < inspectors.length - 1 ? `${name}،` : name;
+              tdEng.appendChild(line);
+            });
+            tr.appendChild(tdEng);
+          }
+
+          const tdStaff = document.createElement('td');
+          tdStaff.textContent = rec.staff;
+          tr.appendChild(tdStaff);
+
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        section.appendChild(table);
+        container.appendChild(section);
+      });
+    }
+
+    // =========================================================================
+    // تصدير Excel (.csv بترميز UTF-8 BOM للعربية) و PDF / طباعة
+    // =========================================================================
+    function exportToExcel() {
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) {
+        showToast('لا توجد سجلات لتصديرها', 'error');
+        return;
+      }
+
+      const headers = ['م', 'التاريخ', 'الجهاز', ' الإجراءات ', 'القائم بالمرور', 'المسؤول'];
+      const rows = filtered.map((rec, idx) => [
+        idx + 1,
+        rec.date || '',
+        rec.device || '',
+        rec.procedure || '',
+        rec.engineer || '',
+        rec.staff || ''
+      ]);
+
+      const csvBody = [headers, ...rows]
+        .map((row) => row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const csvContent = '\uFEFF' + csvBody;
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const monthLabel = document.getElementById('filter-month').value || 'كل_الشهور';
+
+      a.href = url;
+      a.download = `دفتر_مرور_أجهزة_الأشعة_${monthLabel}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('تم تصدير ملف Excel بنجاح');
+    }
+
+    function exportToPDF() {
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) {
+        showToast('لا توجد سجلات للطباعة', 'error');
+        return;
+      }
+      renderPrintSections();
+      setTimeout(() => {
+        try {
+          window.focus();
+          window.print();
+        } catch (err) {
+          showToast('يرجى فتح الملف في متصفح خارجي (Chrome / Safari) للحفظ كـ PDF', 'error');
+        }
+      }, 150);
+    }
+
+    function showToast(message, type) {
+      const area = document.getElementById('toast-area');
+      if (!area) return;
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-float text-xs sm:text-sm font-extrabold text-white transition-opacity duration-300 ${
+        type === 'error' ? 'bg-red-600' : 'bg-clinical-ink'
+      }`;
+      div.textContent = message;
+      area.appendChild(div);
+
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => {
+          if (div.parentNode) div.parentNode.removeChild(div);
+        }, 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // التنقل بين الشاشتين وإدارة الأحداث
+    // =========================================================================
+    function switchTab(tabName) {
+      const isEntry = tabName === 'entry';
+      document.getElementById('view-entry').classList.toggle('hidden', !isEntry);
+      document.getElementById('view-list').classList.toggle('hidden', isEntry);
+
+      const entryBtn = document.getElementById('nav-tab-entry');
+      const listBtn = document.getElementById('nav-tab-list');
+
+      if (isEntry) {
+        entryBtn.className = 'tab-btn py-2.5 lg:py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-clinical-ink shadow-2xs border border-clinical-line/70 transition cursor-pointer';
+        listBtn.className = 'tab-btn py-2.5 lg:py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-clinical-muted hover:text-clinical-ink transition cursor-pointer';
+      } else {
+        listBtn.className = 'tab-btn py-2.5 lg:py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-clinical-ink shadow-2xs border border-clinical-line/70 transition cursor-pointer';
+        entryBtn.className = 'tab-btn py-2.5 lg:py-3 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold text-clinical-muted hover:text-clinical-ink transition cursor-pointer';
+        renderRecordsTable();
+        renderPrintSections();
+      }
+    }
+
+    // =========================================================================
+    // إدارة الدخول الموحد (Service / Service) عبر localStorage
+    // =========================================================================
+    function isAuthenticated() {
+      try {
+        return localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setAuthenticated(flag) {
+      try {
+        if (flag) {
+          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        } else {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      } catch (e) {
+        console.warn('Auth storage error:', e);
+      }
+    }
+
+    function syncGateVisibility() {
+      const authed = isAuthenticated();
+      document.getElementById('login-gate').classList.toggle('hidden', authed);
+      document.getElementById('main-app-wrapper').classList.toggle('hidden', !authed);
+      if (authed) {
+        document.getElementById('login-error-text').classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inspection-date').value = getTodayDate();
+      renderAll();
+      syncGateVisibility();
+
+      if (isAuthenticated()) {
+        fetchRecordsFromFirebase();
+      } else if (isFirebaseConfigured()) {
+        setSyncStatus('local', 'محلي');
+      }
+
+      // التبديل بين الشاشتين
+      document.getElementById('nav-tab-entry').addEventListener('click', () => switchTab('entry'));
+      document.getElementById('nav-tab-list').addEventListener('click', () => switchTab('list'));
+
+      // فتح نافذة إدارة القوائم والأسماء
+      document.querySelectorAll('[data-open-list-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openListsModal(btn.getAttribute('data-open-list-modal'));
+        });
+      });
+
+      document.getElementById('close-lists-modal-btn').addEventListener('click', () => {
+        document.getElementById('lists-modal').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.list-cat-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          openListsModal(tab.getAttribute('data-list-category'));
+        });
+      });
+
+      document.getElementById('add-list-item-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-list-item-input');
+        const val = input.value.trim();
+        if (!val) return;
+
+        if (!customLists[activeListCategory].includes(val)) {
+          customLists[activeListCategory].push(val);
+          saveLocalLists();
+          updateDatalists();
+          renderListsModalItems();
+          showToast('تمت الإضافة وحفظ القائمة');
+          await putListsToFirebase();
+        } else {
+          showToast('العنصر موجود بالفعل في القائمة');
+        }
+        input.value = '';
+        input.focus();
+      });
+
+      document.getElementById('engineer-input').addEventListener('input', () => {
+        renderSavedEngineerChips();
+      });
+
+      // أزرار الصياغات السريعة للإجراءات
+      document.querySelectorAll('.note-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const text = chip.getAttribute('data-note');
+          const area = document.getElementById('procedure-input');
+          const current = area.value.trim();
+          if (!current) {
+            area.value = text;
+          } else if (!current.includes(text)) {
+            area.value = `${current} - ${text}`;
+          }
+          area.focus();
+        });
+      });
+
+      // حفظ سجل مرور جديد
+      document.getElementById('inspection-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const dateVal = document.getElementById('inspection-date').value || getTodayDate();
+        const device = document.getElementById('device-input').value.trim();
+        const procedure = document.getElementById('procedure-input').value.trim();
+        const engineer = document.getElementById('engineer-input').value.trim();
+        const staff = document.getElementById('staff-input').value.trim();
+
+        if (!device || !procedure || !engineer || !staff) {
+          showToast('يرجى تعبئة جميع الحقول المطلوبة', 'error');
+          return;
+        }
+
+        const newRecord = {
+          id: 'ins_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          date: dateVal,
+          device,
+          procedure,
+          engineer,
+          staff,
+          createdAt: new Date().toISOString()
+        };
+
+        records.unshift(newRecord);
+        records = sortRecords(records);
+        saveLocalRecords();
+        renderAll();
+
+        // تفريغ حقل الجهاز والإجراءات مع إبقاء التاريخ واسم القائم بالمرور لتسهيل إدخال أجهزة نفس اليوم
+        document.getElementById('device-input').value = '';
+        document.getElementById('procedure-input').value = '';
+        document.getElementById('device-input').focus();
+
+        showToast('تم حفظ المرور بنجاح');
+        await putRecordToFirebase(newRecord);
+      });
+
+      // فلاتر القائمة والتصدير
+      document.getElementById('filter-month').addEventListener('change', () => {
+        renderRecordsTable();
+        renderPrintSections();
+      });
+      document.getElementById('clear-month-btn').addEventListener('click', () => {
+        document.getElementById('filter-month').value = '';
+        renderRecordsTable();
+        renderPrintSections();
+      });
+      document.getElementById('filter-date').addEventListener('change', () => {
+        renderRecordsTable();
+        renderPrintSections();
+      });
+      document.getElementById('clear-date-btn').addEventListener('click', () => {
+        document.getElementById('filter-date').value = '';
+        renderRecordsTable();
+        renderPrintSections();
+      });
+      document.getElementById('filter-inspector').addEventListener('input', () => {
+        renderRecordsTable();
+        renderPrintSections();
+      });
+      document.getElementById('filter-device').addEventListener('input', () => {
+        renderRecordsTable();
+        renderPrintSections();
+      });
+      document.getElementById('filter-search').addEventListener('input', () => {
+        renderRecordsTable();
+        renderPrintSections();
+      });
+
+      document.getElementById('export-excel-btn').addEventListener('click', exportToExcel);
+      document.getElementById('export-pdf-btn').addEventListener('click', exportToPDF);
+
+      // تأكيد الحذف
+      document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+        pendingDeleteId = null;
+        document.getElementById('delete-modal').classList.add('hidden');
+      });
+
+      document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+        document.getElementById('delete-modal').classList.add('hidden');
+        if (!pendingDeleteId) return;
+        const targetId = pendingDeleteId;
+        pendingDeleteId = null;
+
+        records = records.filter((r) => r.id !== targetId);
+        saveLocalRecords();
+        renderAll();
+        showToast('تم حذف السجل');
+        await deleteRecordFromFirebase(targetId);
+      });
+
+      // إظهار / إخفاء كلمة المرور
+      document.getElementById('toggle-password-btn').addEventListener('click', () => {
+        const passInput = document.getElementById('login-password');
+        const openIcon = document.getElementById('eye-open-icon');
+        const closedIcon = document.getElementById('eye-closed-icon');
+        const showPass = passInput.type === 'password';
+
+        passInput.type = showPass ? 'text' : 'password';
+        openIcon.classList.toggle('hidden', showPass);
+        closedIcon.classList.toggle('hidden', !showPass);
+      });
+
+      // تسجيل الدخول الموحد
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const userInput = document.getElementById('login-username').value.trim();
+        const passInput = document.getElementById('login-password').value;
+        const errorEl = document.getElementById('login-error-text');
+
+        if (userInput === UNIFIED_USER && passInput === UNIFIED_PASS) {
+          errorEl.classList.add('hidden');
+          setAuthenticated(true);
+          document.getElementById('login-form').reset();
+          syncGateVisibility();
+          fetchRecordsFromFirebase();
+          showToast('تم تسجيل الدخول');
+        } else {
+          errorEl.classList.remove('hidden');
+        }
+      });
+
+      // تسجيل الخروج
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        setAuthenticated(false);
+        const passInput = document.getElementById('login-password');
+        passInput.type = 'password';
+        document.getElementById('eye-open-icon').classList.remove('hidden');
+        document.getElementById('eye-closed-icon').classList.add('hidden');
+        document.getElementById('login-form').reset();
+        syncGateVisibility();
+      });
+    });
+  </script>
+</body>
+</html>
