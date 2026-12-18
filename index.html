@@ -116,16 +116,6 @@
         display: block !important;
       }
 
-      .print-container {
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        overflow: visible !important;
-      }
-
       .print-date-section {
         display: block !important;
         width: 100% !important;
@@ -324,7 +314,7 @@
                   class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
                   تم عمل صيانة دورية ولا توجد أعطال
                 </button>
-                <button type="button" data-note= "يوجد عطل بالجهاز وجاري عمل اللازم"
+                <button type="button" data-note="يوجد عطل بالجهاز وجاري عمل اللازم"
                   class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
                  يوجد عطل بالجهاز وجاري عمل اللازم
                 </button>
@@ -1309,25 +1299,34 @@
     }
 
     // =========================================================================
-    // إدارة الدخول الموحد (Service / Service) عبر localStorage
+    // إدارة الدخول الموحد (Service / Service) عبر sessionStorage (ينتهي عند قفل المتصفح)
     // =========================================================================
+    function cleanupLegacyLocalAuth() {
+      try {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      } catch (e) {
+        console.warn('Legacy auth cleanup error:', e);
+      }
+    }
+
     function isAuthenticated() {
       try {
-        return localStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+        return sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
       } catch (e) {
         return false;
       }
     }
 
     function setAuthenticated(flag) {
+      cleanupLegacyLocalAuth();
       try {
         if (flag) {
-          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+          sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
         } else {
-          localStorage.removeItem(AUTH_STORAGE_KEY);
+          sessionStorage.removeItem(AUTH_STORAGE_KEY);
         }
       } catch (e) {
-        console.warn('Auth storage error:', e);
+        console.warn('Session auth storage error:', e);
       }
     }
 
@@ -1341,6 +1340,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      cleanupLegacyLocalAuth();
       document.getElementById('inspection-date').value = getTodayDate();
       renderAll();
       syncGateVisibility();
@@ -1350,6 +1350,18 @@
       } else if (isFirebaseConfigured()) {
         setSyncStatus('local', 'محلي');
       }
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          syncGateVisibility();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncGateVisibility();
+        }
+      });
 
       // التبديل بين الشاشتين
       document.getElementById('nav-tab-entry').addEventListener('click', () => switchTab('entry'));
