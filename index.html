@@ -37,7 +37,7 @@
           boxShadow: {
             apple: '0 10px 30px -10px rgba(10, 22, 40, 0.06), 0 1px 3px 0 rgba(10, 22, 40, 0.04)',
             float: '0 24px 54px -14px rgba(10, 22, 40, 0.16), 0 4px 12px -2px rgba(10, 22, 40, 0.06)',
-            glass: '0 18px 42px -12px rgba(10, 22, 40, 0.16), 0 2px 8px rgba(10, 22, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)'
+            glass: '0 24px 56px -12px rgba(10, 22, 40, 0.24), 0 6px 18px rgba(10, 22, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88)'
           }
         }
       }
@@ -83,43 +83,69 @@
       -webkit-backdrop-filter: saturate(180%) blur(18px);
     }
 
-    /* قائمة منسدلة زجاجية شفافة موحدة للموبايل واللاب توب */
-    .liquid-dropdown-panel {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      z-index: 40;
-      max-height: 220px;
+    /* طبقة بلور خفيفة تغطي الصفحة وتبين ملامحها برفق حول نافذة الاختيار */
+    .liquid-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(10, 22, 40, 0.16);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* بطاقة قائمة زجاجية شفافة (Liquid Glass) في منتصف الشاشة */
+    .liquid-center-card {
+      width: 100%;
+      max-width: 26rem;
+      max-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 1.65rem;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: saturate(210%) blur(26px);
+      -webkit-backdrop-filter: saturate(210%) blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 24px 56px -12px rgba(10, 22, 40, 0.24), 0 6px 18px rgba(10, 22, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+
+    .liquid-center-list {
+      flex: 1;
       overflow-y: auto;
-      border-radius: 1.15rem;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: saturate(200%) blur(22px);
-      -webkit-backdrop-filter: saturate(200%) blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 18px 42px -12px rgba(10, 22, 40, 0.18), 0 4px 12px rgba(10, 22, 40, 0.06);
-      padding: 6px;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding-left: 2px;
     }
 
     .liquid-dropdown-option {
       width: 100%;
       text-align: right;
-      padding: 9px 12px;
-      border-radius: 0.75rem;
-      font-size: 0.84rem;
+      padding: 11px 14px;
+      border-radius: 1rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: #0A1628;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       cursor: pointer;
     }
 
     .liquid-dropdown-option:hover,
     .liquid-dropdown-option.is-selected {
-      background: rgba(0, 109, 132, 0.12);
+      background: rgba(0, 109, 132, 0.18);
+      border-color: rgba(0, 109, 132, 0.32);
       color: #005366;
     }
 
@@ -333,7 +359,7 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
 
       <!-- =============================================================== -->
-      <!-- الشاشة الأولى: تسجيل المرور (قوائم زجاجية للجهاز والمسؤول فقط) -->
+      <!-- الشاشة الأولى: تسجيل المرور (قائمة زجاجية في وسط الشاشة) -->
       <!-- =============================================================== -->
       <section id="view-entry" class="space-y-4 no-print">
         <form id="inspection-form" class="bg-white rounded-3xl border border-clinical-line shadow-apple p-5 sm:p-7 lg:p-8 inspection-layout" autocomplete="off">
@@ -347,8 +373,8 @@
                 class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
             </div>
 
-            <!-- الجهاز (كتابة حرة + قائمة زجاجية منسدلة داخل الصفحة) -->
-            <div class="space-y-2 relative" data-dropdown-wrapper="device-input">
+            <!-- الجهاز (كتابة حرة + قائمة زجاجية تفتح في وسط الشاشة) -->
+            <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="device-input" class="block text-sm font-extrabold text-clinical-ink">الجهاز</label>
                 <button type="button" data-open-list-modal="devices"
@@ -357,16 +383,16 @@
                 </button>
               </div>
               <div class="relative flex items-center">
-                <input type="text" id="device-input" required placeholder="اكتب اسم الجهاز أو اختر من القائمة..."
+                <input type="text" id="device-input" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"
+                  placeholder="اكتب اسم الجهاز أو اضغط السهم للاختيار..."
                   class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 pl-10 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
-                <button type="button" data-dropdown-toggle="device-input" aria-label="فتح قائمة الأجهزة"
+                <button type="button" data-open-center-picker="device-input" data-picker-title="اختيار الجهاز" aria-label="فتح قائمة الأجهزة"
                   class="absolute left-2.5 p-1.5 rounded-xl text-clinical-muted hover:text-clinical-accent hover:bg-clinical-silver/60 transition cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
               </div>
-              <div id="device-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
 
             <!-- الإجراءات / الحالة + صياغات سريعة -->
@@ -405,13 +431,14 @@
                 </button>
               </div>
               <div id="saved-engineers-chips" class="flex flex-wrap gap-2"></div>
-              <input type="text" id="engineer-input" required placeholder="اضغط على الأسماء بالأعلى أو اكتب مثال: محمد أحمد + أحمد سامي"
+              <input type="text" id="engineer-input" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"
+                placeholder="اضغط على الأسماء بالأعلى أو اكتب مثال: محمد أحمد + أحمد سامي"
                 class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
               <p class="text-[11px] sm:text-xs text-clinical-muted">يمكنك اختيار اسم أو أكثر بالضغط على الأسماء بالأعلى أو كتابتها مباشرة مفصولة بعلامة <strong>+</strong> أو فاصلة <strong>،</strong></p>
             </div>
 
-            <!-- المسؤول / الحاضر (كتابة حرة + قائمة زجاجية منسدلة داخل الصفحة) -->
-            <div class="space-y-2 relative" data-dropdown-wrapper="staff-input">
+            <!-- المسؤول / الحاضر (كتابة حرة + قائمة زجاجية تفتح في وسط الشاشة) -->
+            <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="staff-input" class="block text-sm font-extrabold text-clinical-ink">المسؤول</label>
                 <button type="button" data-open-list-modal="staff"
@@ -420,16 +447,16 @@
                 </button>
               </div>
               <div class="relative flex items-center">
-                <input type="text" id="staff-input" required placeholder="اكتب اسم المسؤول أو اختر من القائمة..."
+                <input type="text" id="staff-input" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other"
+                  placeholder="اكتب اسم المسؤول أو اضغط السهم للاختيار..."
                   class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 pl-10 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
-                <button type="button" data-dropdown-toggle="staff-input" aria-label="فتح قائمة المسؤولين"
+                <button type="button" data-open-center-picker="staff-input" data-picker-title="اختيار المسؤول" aria-label="فتح قائمة المسؤولين"
                   class="absolute left-2.5 p-1.5 rounded-xl text-clinical-muted hover:text-clinical-accent hover:bg-clinical-silver/60 transition cursor-pointer">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
               </div>
-              <div id="staff-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
           </div>
 
@@ -487,34 +514,32 @@
                 class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
             </div>
 
-            <div class="relative" data-dropdown-wrapper="filter-inspector">
+            <div>
               <label for="filter-inspector" class="block text-xs font-bold text-clinical-muted mb-1">القائم بالمرور</label>
               <div class="relative flex items-center">
-                <input type="text" id="filter-inspector" placeholder="كل القائمين بالمرور" autocomplete="off"
+                <input type="text" id="filter-inspector" placeholder="كل القائمين بالمرور" autocomplete="off" autocorrect="off" spellcheck="false"
                   class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 pl-8 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
-                <button type="button" data-dropdown-toggle="filter-inspector" aria-label="قائمة القائمين بالمرور"
+                <button type="button" data-open-center-picker="filter-inspector" data-picker-title="تصفية بالقائم بالمرور" aria-label="قائمة القائمين بالمرور"
                   class="absolute left-1.5 p-1 rounded-lg text-clinical-muted hover:text-clinical-accent cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
               </div>
-              <div id="filter-inspector-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
 
-            <div class="relative" data-dropdown-wrapper="filter-device">
+            <div>
               <label for="filter-device" class="block text-xs font-bold text-clinical-muted mb-1">الجهاز</label>
               <div class="relative flex items-center">
-                <input type="text" id="filter-device" placeholder="كل الأجهزة" autocomplete="off"
+                <input type="text" id="filter-device" placeholder="كل الأجهزة" autocomplete="off" autocorrect="off" spellcheck="false"
                   class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 pl-8 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
-                <button type="button" data-dropdown-toggle="filter-device" aria-label="قائمة الأجهزة"
+                <button type="button" data-open-center-picker="filter-device" data-picker-title="تصفية بالجهاز" aria-label="قائمة الأجهزة"
                   class="absolute left-1.5 p-1 rounded-lg text-clinical-muted hover:text-clinical-accent cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
               </div>
-              <div id="filter-device-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
 
             <div>
@@ -552,6 +577,26 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- بطاقة الاختيار الزجاجية في منتصف الشاشة (Liquid Glass Center Picker) -->
+  <!-- ===================================================================== -->
+  <div id="center-picker-modal" class="hidden liquid-modal-backdrop no-print">
+    <div id="center-picker-card" class="liquid-center-card">
+      <div class="flex items-center justify-between gap-2 pb-1 border-b border-white/60">
+        <h3 id="center-picker-title" class="text-sm sm:text-base font-extrabold text-clinical-ink">اختيار</h3>
+        <button type="button" id="close-center-picker-btn"
+          class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white/75 hover:bg-white text-clinical-ink border border-white/80 transition cursor-pointer">
+          إغلاق
+        </button>
+      </div>
+
+      <input type="text" id="center-picker-search" placeholder="ابحث داخل القائمة..." autocomplete="off" autocorrect="off" spellcheck="false"
+        class="w-full rounded-xl bg-white/75 focus:bg-white border border-white/85 px-3.5 py-2 text-xs sm:text-sm font-bold text-clinical-ink outline-none transition" />
+
+      <div id="center-picker-list" class="liquid-center-list"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- نافذة إدارة القوائم والأسماء (إضافة / تعديل / حذف) -->
   <!-- ===================================================================== -->
   <div id="lists-modal" class="hidden fixed inset-0 z-50 bg-clinical-ink/35 backdrop-blur-xs flex items-center justify-center p-4 no-print">
@@ -581,7 +626,7 @@
       </div>
 
       <!-- إضافة عنصر جديد -->
-      <form id="add-list-item-form" class="flex gap-2">
+      <form id="add-list-item-form" class="flex gap-2" autocomplete="off">
         <input type="text" id="new-list-item-input" required placeholder="اكتب اسماً أو جهازاً جديداً..."
           class="flex-1 rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-2.5 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
         <button type="submit"
@@ -623,16 +668,43 @@
     const UNIFIED_PASS = 'Service';
     const AUTH_STORAGE_KEY = 'rad_log_unified_auth_v4';
     const RECORDS_STORAGE_KEY = 'rad_log_records_v4';
-    const LISTS_STORAGE_KEY = 'rad_log_custom_lists_v1';
+    const LISTS_STORAGE_KEY = 'rad_log_custom_lists_v2';
 
     let records = loadLocalRecords();
     let customLists = loadLocalLists();
     let activeListCategory = 'engineers';
     let pendingDeleteId = null;
+    let activePickerTargetId = null;
+    let pickerPushedHistory = false;
 
     let cachedDevices = [];
     let cachedEngineers = [];
     let cachedStaff = [];
+
+    function normalizeLabel(text) {
+      return String(text || '')
+        .replace(/\s+/g, ' ')
+        .replace(/[أإآا]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .trim()
+        .toLowerCase();
+    }
+
+    function deduplicateList(arr) {
+      const seen = new Set();
+      const result = [];
+      (Array.isArray(arr) ? arr : []).forEach((item) => {
+        const cleaned = String(item || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return;
+        const key = normalizeLabel(cleaned);
+        if (!seen.has(key)) {
+          seen.add(key);
+          result.push(cleaned);
+        }
+      });
+      return result;
+    }
 
     function isFirebaseConfigured() {
       return (
@@ -694,9 +766,9 @@
         if (!raw) return { engineers: [], devices: [], staff: [] };
         const parsed = JSON.parse(raw);
         return {
-          engineers: Array.isArray(parsed?.engineers) ? parsed.engineers : [],
-          devices: Array.isArray(parsed?.devices) ? parsed.devices : [],
-          staff: Array.isArray(parsed?.staff) ? parsed.staff : []
+          engineers: deduplicateList(parsed?.engineers),
+          devices: deduplicateList(parsed?.devices),
+          staff: deduplicateList(parsed?.staff)
         };
       } catch (e) {
         return { engineers: [], devices: [], staff: [] };
@@ -722,7 +794,7 @@
     function splitInspectorNames(rawText) {
       return String(rawText || '')
         .split(/[+،,]/)
-        .map((s) => s.trim())
+        .map((s) => s.replace(/\s+/g, ' ').trim())
         .filter(Boolean);
     }
 
@@ -766,18 +838,9 @@
           const remoteLists = await listsRes.json();
           if (remoteLists && typeof remoteLists === 'object') {
             customLists = {
-              engineers: Array.from(new Set([
-                ...(Array.isArray(remoteLists.engineers) ? remoteLists.engineers : []),
-                ...customLists.engineers
-              ])),
-              devices: Array.from(new Set([
-                ...(Array.isArray(remoteLists.devices) ? remoteLists.devices : []),
-                ...customLists.devices
-              ])),
-              staff: Array.from(new Set([
-                ...(Array.isArray(remoteLists.staff) ? remoteLists.staff : []),
-                ...customLists.staff
-              ]))
+              engineers: deduplicateList(Array.isArray(remoteLists.engineers) ? remoteLists.engineers : customLists.engineers),
+              devices: deduplicateList(Array.isArray(remoteLists.devices) ? remoteLists.devices : customLists.devices),
+              staff: deduplicateList(Array.isArray(remoteLists.staff) ? remoteLists.staff : customLists.staff)
             };
             saveLocalLists();
           }
@@ -796,11 +859,16 @@
     async function putListsToFirebase() {
       if (!isFirebaseConfigured()) return;
       setSyncStatus('syncing', 'جاري الحفظ');
+      const payload = {
+        engineers: deduplicateList(customLists.engineers),
+        devices: deduplicateList(customLists.devices),
+        staff: deduplicateList(customLists.staff)
+      };
       try {
         const res = await fetch(`${getFirebaseBaseUrl()}/lists.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(customLists)
+          body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('PUT lists failed');
         setSyncStatus('synced', 'متزامن');
@@ -843,108 +911,129 @@
     }
 
     // =========================================================================
-    // القوائم المنسدلة الزجاجية المخصصة (Liquid Glass Dropdowns)
+    // قائمة زجاجية في منتصف الشاشة (Liquid Glass Center Picker)
     // =========================================================================
-    const DROPDOWN_CONFIG = [
-      { inputId: 'device-input', dropdownId: 'device-dropdown', source: () => cachedDevices, multi: false },
-      { inputId: 'staff-input', dropdownId: 'staff-dropdown', source: () => cachedStaff, multi: false },
-      { inputId: 'filter-device', dropdownId: 'filter-device-dropdown', source: () => cachedDevices, multi: false },
-      { inputId: 'filter-inspector', dropdownId: 'filter-inspector-dropdown', source: () => cachedEngineers, multi: false }
-    ];
+    const PICKER_SOURCES = {
+      'device-input': () => cachedDevices,
+      'staff-input': () => cachedStaff,
+      'filter-device': () => cachedDevices,
+      'filter-inspector': () => cachedEngineers
+    };
 
-    function closeAllLiquidDropdowns(exceptDropdownId) {
-      DROPDOWN_CONFIG.forEach((cfg) => {
-        if (cfg.dropdownId !== exceptDropdownId) {
-          const panel = document.getElementById(cfg.dropdownId);
-          if (panel) panel.classList.add('hidden');
+    function openCenterPicker(targetInputId, titleText) {
+      const sourceFn = PICKER_SOURCES[targetInputId];
+      if (!sourceFn) return;
+
+      document.activeElement?.blur?.();
+      activePickerTargetId = targetInputId;
+
+      document.getElementById('center-picker-title').textContent = titleText || 'اختيار';
+      const searchInput = document.getElementById('center-picker-search');
+      searchInput.value = '';
+
+      renderCenterPickerOptions();
+      document.getElementById('center-picker-modal').classList.remove('hidden');
+
+      if (!pickerPushedHistory && window.history && typeof window.history.pushState === 'function') {
+        try {
+          window.history.pushState({ pickerOpen: true }, '');
+          pickerPushedHistory = true;
+        } catch (err) {
+          pickerPushedHistory = false;
         }
-      });
+      }
     }
 
-    function renderLiquidDropdown(inputId, forceOpen) {
-      const cfg = DROPDOWN_CONFIG.find((c) => c.inputId === inputId);
-      if (!cfg) return;
+    function closeCenterPicker(fromPopState) {
+      const modal = document.getElementById('center-picker-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+      }
+      activePickerTargetId = null;
 
-      const input = document.getElementById(cfg.inputId);
-      const panel = document.getElementById(cfg.dropdownId);
-      if (!input || !panel) return;
+      if (!fromPopState && pickerPushedHistory && window.history && typeof window.history.back === 'function') {
+        pickerPushedHistory = false;
+        try {
+          window.history.back();
+        } catch (err) {
+          // ignore
+        }
+      } else {
+        pickerPushedHistory = false;
+      }
+    }
 
-      const allItems = cfg.source();
-      const rawQuery = input.value.trim();
-      const filterTerm = rawQuery.toLowerCase();
+    function renderCenterPickerOptions() {
+      const listEl = document.getElementById('center-picker-list');
+      const targetInput = activePickerTargetId ? document.getElementById(activePickerTargetId) : null;
+      const searchVal = normalizeLabel(document.getElementById('center-picker-search')?.value || '');
+      const sourceFn = activePickerTargetId ? PICKER_SOURCES[activePickerTargetId] : null;
+      if (!listEl || !sourceFn) return;
 
-      const filtered = allItems.filter((item) => {
-        if (!filterTerm) return true;
-        return String(item).toLowerCase().includes(filterTerm);
-      });
+      const currentVal = targetInput ? targetInput.value.trim() : '';
+      const allItems = deduplicateList(sourceFn());
+      const filtered = allItems.filter((item) => !searchVal || normalizeLabel(item).includes(searchVal));
 
-      panel.innerHTML = '';
+      listEl.innerHTML = '';
 
       if (filtered.length === 0) {
         const empty = document.createElement('div');
-        empty.className = 'px-3 py-2.5 text-xs font-bold text-clinical-muted text-center';
+        empty.className = 'p-5 text-center text-xs sm:text-sm font-bold text-clinical-ink/80';
         empty.textContent = allItems.length === 0
-          ? 'لا توجد عناصر محفوظة بعد — يمكنك الكتابة مباشرة أو الضغط على "تعديل" للإضافة'
-          : 'لا توجد نتائج مطابقة للكتابة';
-        panel.appendChild(empty);
-      } else {
-        filtered.forEach((item) => {
-          const isSelected = rawQuery.toLowerCase() === String(item).toLowerCase();
+          ? 'لا توجد عناصر محفوظة في "تعديل" بعد. يمكنك إضافتها من زر "تعديل".'
+          : 'لا توجد نتائج مطابقة للبحث';
+        listEl.appendChild(empty);
+        return;
+      }
 
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `liquid-dropdown-option ${isSelected ? 'is-selected' : ''}`;
+      filtered.forEach((item) => {
+        const isSelected = normalizeLabel(currentVal) === normalizeLabel(item);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `liquid-dropdown-option ${isSelected ? 'is-selected' : ''}`;
 
-          const labelSpan = document.createElement('span');
-          labelSpan.textContent = item;
-          btn.appendChild(labelSpan);
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = item;
+        btn.appendChild(labelSpan);
 
-          if (isSelected) {
-            const tagSpan = document.createElement('span');
-            tagSpan.className = 'text-[11px] font-extrabold text-clinical-accent';
-            tagSpan.textContent = 'محدد';
-            btn.appendChild(tagSpan);
-          }
+        if (isSelected) {
+          const badge = document.createElement('span');
+          badge.className = 'text-xs font-extrabold text-clinical-accent';
+          badge.textContent = 'محدد';
+          btn.appendChild(badge);
+        }
 
-          btn.addEventListener('mousedown', (e) => e.preventDefault());
-          btn.addEventListener('click', () => {
-            input.value = item;
-            panel.classList.add('hidden');
-            if (inputId === 'filter-device' || inputId === 'filter-inspector') {
+        btn.addEventListener('click', () => {
+          if (targetInput) {
+            targetInput.value = item;
+            if (activePickerTargetId === 'filter-device' || activePickerTargetId === 'filter-inspector') {
               renderRecordsTable();
               renderPrintSections();
             }
-            input.focus();
-          });
-
-          panel.appendChild(btn);
+          }
+          closeCenterPicker(false);
         });
-      }
 
-      if (forceOpen) {
-        closeAllLiquidDropdowns(cfg.dropdownId);
-        panel.classList.remove('hidden');
-      }
+        listEl.appendChild(btn);
+      });
     }
 
     function updateDropdownData() {
-      const devicesSet = new Set(customLists.devices);
-      const engineersSet = new Set(customLists.engineers);
-      const staffSet = new Set(customLists.staff);
+      cachedDevices = deduplicateList(customLists.devices);
+      cachedStaff = deduplicateList(customLists.staff);
 
+      const filterEngList = [...customLists.engineers];
       records.forEach((rec) => {
-        if (rec.device) devicesSet.add(rec.device);
         if (rec.engineer) {
-          splitInspectorNames(rec.engineer).forEach((name) => engineersSet.add(name));
+          splitInspectorNames(rec.engineer).forEach((name) => filterEngList.push(name));
         }
-        if (rec.staff) staffSet.add(rec.staff);
       });
-
-      cachedDevices = Array.from(devicesSet);
-      cachedEngineers = Array.from(engineersSet);
-      cachedStaff = Array.from(staffSet);
+      cachedEngineers = deduplicateList(filterEngList);
 
       renderSavedEngineerChips();
+      if (activePickerTargetId) {
+        renderCenterPickerOptions();
+      }
     }
 
     function renderSavedEngineerChips() {
@@ -955,10 +1044,10 @@
       container.innerHTML = '';
       if (!customLists.engineers || customLists.engineers.length === 0) return;
 
-      const selectedNames = splitInspectorNames(input.value);
+      const selectedNorms = new Set(splitInspectorNames(input.value).map(normalizeLabel));
 
       customLists.engineers.forEach((name) => {
-        const isSelected = selectedNames.includes(name);
+        const isSelected = selectedNorms.has(normalizeLabel(name));
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = name;
@@ -968,9 +1057,10 @@
 
         btn.addEventListener('click', () => {
           const currentList = splitInspectorNames(input.value);
-          const idx = currentList.indexOf(name);
-          if (idx >= 0) {
-            currentList.splice(idx, 1);
+          const targetNorm = normalizeLabel(name);
+          const existingIdx = currentList.findIndex((n) => normalizeLabel(n) === targetNorm);
+          if (existingIdx >= 0) {
+            currentList.splice(existingIdx, 1);
           } else {
             currentList.push(name);
           }
@@ -992,7 +1082,7 @@
     }
 
     function openListsModal(category) {
-      closeAllLiquidDropdowns();
+      closeCenterPicker(false);
       activeListCategory = category || 'engineers';
       document.getElementById('lists-modal-title').textContent = `إدارة القوائم والأسماء - ${getCategoryLabel(activeListCategory)}`;
       document.getElementById('new-list-item-input').placeholder =
@@ -1059,14 +1149,14 @@
           cancelBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold border border-clinical-line text-clinical-muted hover:text-clinical-ink transition cursor-pointer';
 
           const commitEdit = async () => {
-            const updatedVal = editInput.value.trim();
+            const updatedVal = editInput.value.replace(/\s+/g, ' ').trim();
             if (!updatedVal) {
               showToast('لا يمكن أن يكون الاسم فارغاً', 'error');
               return;
             }
             const currentArr = customLists[activeListCategory].slice();
             currentArr[index] = updatedVal;
-            customLists[activeListCategory] = Array.from(new Set(currentArr));
+            customLists[activeListCategory] = deduplicateList(currentArr);
             saveLocalLists();
             updateDropdownData();
             renderListsModalItems();
@@ -1430,7 +1520,7 @@
     // التنقل بين الشاشتين وإدارة الأحداث
     // =========================================================================
     function switchTab(tabName) {
-      closeAllLiquidDropdowns();
+      closeCenterPicker(false);
       const isEntry = tabName === 'entry';
       document.getElementById('view-entry').classList.toggle('hidden', !isEntry);
       document.getElementById('view-list').classList.toggle('hidden', isEntry);
@@ -1502,52 +1592,49 @@
         setSyncStatus('local', 'محلي');
       }
 
-      // تحديث حالة الأزرار السريعة للقائم بالمرور عند الكتابة اليدوية
       document.getElementById('engineer-input').addEventListener('input', () => {
         renderSavedEngineerChips();
       });
 
-      // تفعيل القوائم المنسدلة الزجاجية المخصصة (للجهاز والمسؤول وفلاتر البحث فقط)
-      DROPDOWN_CONFIG.forEach((cfg) => {
-        const input = document.getElementById(cfg.inputId);
-        const panel = document.getElementById(cfg.dropdownId);
-        if (!input || !panel) return;
-
-        input.addEventListener('focus', () => {
-          renderLiquidDropdown(cfg.inputId, true);
-        });
-
-        input.addEventListener('input', () => {
-          if (cfg.inputId === 'filter-device' || cfg.inputId === 'filter-inspector') {
-            renderRecordsTable();
-            renderPrintSections();
-          }
-          renderLiquidDropdown(cfg.inputId, true);
-        });
+      document.getElementById('filter-device').addEventListener('input', () => {
+        renderRecordsTable();
+        renderPrintSections();
       });
 
-      document.querySelectorAll('[data-dropdown-toggle]').forEach((btn) => {
+      document.getElementById('filter-inspector').addEventListener('input', () => {
+        renderRecordsTable();
+        renderPrintSections();
+      });
+
+      document.querySelectorAll('[data-open-center-picker]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const targetId = btn.getAttribute('data-dropdown-toggle');
-          const cfg = DROPDOWN_CONFIG.find((c) => c.inputId === targetId);
-          if (!cfg) return;
-          const panel = document.getElementById(cfg.dropdownId);
-          const isOpen = panel && !panel.classList.contains('hidden');
-          if (isOpen) {
-            panel.classList.add('hidden');
-          } else {
-            renderLiquidDropdown(targetId, true);
-            document.getElementById(targetId)?.focus();
-          }
+          openCenterPicker(
+            btn.getAttribute('data-open-center-picker'),
+            btn.getAttribute('data-picker-title')
+          );
         });
       });
 
-      document.addEventListener('click', (e) => {
-        const insideWrapper = e.target.closest('[data-dropdown-wrapper]');
-        if (!insideWrapper) {
-          closeAllLiquidDropdowns();
+      document.getElementById('center-picker-search').addEventListener('input', () => {
+        renderCenterPickerOptions();
+      });
+
+      document.getElementById('close-center-picker-btn').addEventListener('click', () => {
+        closeCenterPicker(false);
+      });
+
+      document.getElementById('center-picker-modal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('center-picker-modal')) {
+          closeCenterPicker(false);
+        }
+      });
+
+      window.addEventListener('popstate', () => {
+        const modal = document.getElementById('center-picker-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeCenterPicker(true);
         }
       });
 
@@ -1563,11 +1650,9 @@
         }
       });
 
-      // التبديل بين الشاشتين
       document.getElementById('nav-tab-entry').addEventListener('click', () => switchTab('entry'));
       document.getElementById('nav-tab-list').addEventListener('click', () => switchTab('list'));
 
-      // فتح نافذة إدارة القوائم والأسماء
       document.querySelectorAll('[data-open-list-modal]').forEach((btn) => {
         btn.addEventListener('click', () => {
           openListsModal(btn.getAttribute('data-open-list-modal'));
@@ -1587,11 +1672,16 @@
       document.getElementById('add-list-item-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('new-list-item-input');
-        const val = input.value.trim();
+        const val = input.value.replace(/\s+/g, ' ').trim();
         if (!val) return;
 
-        if (!customLists[activeListCategory].includes(val)) {
+        const exists = customLists[activeListCategory].some(
+          (existing) => normalizeLabel(existing) === normalizeLabel(val)
+        );
+
+        if (!exists) {
           customLists[activeListCategory].push(val);
+          customLists[activeListCategory] = deduplicateList(customLists[activeListCategory]);
           saveLocalLists();
           updateDropdownData();
           renderListsModalItems();
@@ -1604,7 +1694,6 @@
         input.focus();
       });
 
-      // أزرار الصياغات السريعة للإجراءات
       document.querySelectorAll('.note-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
           const text = chip.getAttribute('data-note');
@@ -1619,10 +1708,9 @@
         });
       });
 
-      // حفظ سجل مرور جديد
       document.getElementById('inspection-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        closeAllLiquidDropdowns();
+        closeCenterPicker(false);
 
         const dateVal = document.getElementById('inspection-date').value || getTodayDate();
         const device = document.getElementById('device-input').value.trim();
@@ -1658,7 +1746,6 @@
         await putRecordToFirebase(newRecord);
       });
 
-      // فلاتر القائمة والتصدير
       document.getElementById('filter-month').addEventListener('change', () => {
         renderRecordsTable();
         renderPrintSections();
@@ -1685,7 +1772,6 @@
       document.getElementById('export-excel-btn').addEventListener('click', exportToExcel);
       document.getElementById('export-pdf-btn').addEventListener('click', exportToPDF);
 
-      // تأكيد الحذف
       document.getElementById('cancel-delete-btn').addEventListener('click', () => {
         pendingDeleteId = null;
         document.getElementById('delete-modal').classList.add('hidden');
@@ -1704,7 +1790,6 @@
         await deleteRecordFromFirebase(targetId);
       });
 
-      // إظهار / إخفاء كلمة المرور
       document.getElementById('toggle-password-btn').addEventListener('click', () => {
         const passInput = document.getElementById('login-password');
         const openIcon = document.getElementById('eye-open-icon');
@@ -1716,7 +1801,6 @@
         closedIcon.classList.toggle('hidden', !showPass);
       });
 
-      // تسجيل الدخول الموحد
       document.getElementById('login-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const userInput = document.getElementById('login-username').value.trim();
@@ -1735,9 +1819,8 @@
         }
       });
 
-      // تسجيل الخروج
       document.getElementById('logout-btn').addEventListener('click', () => {
-        closeAllLiquidDropdowns();
+        closeCenterPicker(false);
         setAuthenticated(false);
         const passInput = document.getElementById('login-password');
         passInput.type = 'password';
