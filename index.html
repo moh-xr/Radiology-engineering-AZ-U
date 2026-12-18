@@ -243,11 +243,11 @@
       display: none;
     }
 
-    /* تنسيق الطباعة وتصدير PDF: التاريخ والقائم بالمرور بطول اليوم، وكل يوم في صفحة مستقلة */
+    /* تنسيق الطباعة وتصدير PDF: هوامش متساوية يميناً ويساراً، بدون عمود التاريخ، القائم بالمرور كل 6 أجهزة، وكل يوم في صفحة مستقلة */
     @media print {
       @page {
         size: A4 landscape;
-        margin: 10mm 12mm;
+        margin: 10mm;
       }
 
       html, body {
@@ -259,7 +259,7 @@
         background: #ffffff !important;
         background-image: none !important;
         color: #000000 !important;
-        font-size: 11pt !important;
+        font-size: 10pt !important;
         overflow: visible !important;
       }
 
@@ -299,7 +299,7 @@
         position: static !important;
         width: 100% !important;
         max-width: 100% !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         padding: 0 !important;
         border: none !important;
         box-shadow: none !important;
@@ -311,7 +311,7 @@
         display: block !important;
         visibility: visible !important;
         width: 100% !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
         padding: 0 !important;
         background: #ffffff !important;
         overflow: visible !important;
@@ -325,24 +325,25 @@
       .print-day-header {
         display: flex !important;
         visibility: visible !important;
+        width: 100% !important;
         justify-content: space-between !important;
         align-items: flex-end !important;
-        padding-bottom: 6px !important;
-        margin-bottom: 8px !important;
+        padding-bottom: 5px !important;
+        margin: 0 auto 7px auto !important;
         border-bottom: 2px solid #0f172a !important;
         break-after: avoid !important;
         page-break-after: avoid !important;
       }
 
       .print-day-title {
-        font-size: 13pt !important;
+        font-size: 12.5pt !important;
         font-weight: 800 !important;
         color: #000000 !important;
         margin: 0 !important;
       }
 
       .print-day-meta {
-        font-size: 10pt !important;
+        font-size: 9.5pt !important;
         font-weight: 700 !important;
         color: #000000 !important;
         text-align: left !important;
@@ -354,8 +355,10 @@
         width: 100% !important;
         border-collapse: collapse !important;
         table-layout: fixed !important;
-        margin: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
         background: #ffffff !important;
+        border: 1.2px solid #0f172a !important;
       }
 
       .print-date-section thead {
@@ -376,10 +379,10 @@
       .print-date-section td {
         display: table-cell !important;
         visibility: visible !important;
-        border: 1px solid #1e293b !important;
-        padding: 7px 9px !important;
-        font-size: 10.5pt !important;
-        line-height: 1.45 !important;
+        border: 1px solid #0f172a !important;
+        padding: 5.5px 7px !important;
+        font-size: 9.8pt !important;
+        line-height: 1.38 !important;
         color: #000000 !important;
         background-color: #ffffff !important;
         vertical-align: middle !important;
@@ -723,7 +726,7 @@
           </div>
         </div>
 
-        <!-- حاوية الطباعة الرسمية (كل تاريخ في صفحة جديدة مستقلة، والتاريخ والقائم بالمرور بطول اليوم) -->
+        <!-- حاوية الطباعة الرسمية (هوامش متساوية، بدون عمود التاريخ، القائم بالمرور كل 6 أجهزة، وكل يوم في صفحة مستقلة) -->
         <div id="print-sections-container" class="print-only print-container"></div>
       </section>
     </main>
@@ -1413,8 +1416,16 @@
       return names.length > 0 ? names : ['—'];
     }
 
+    function chunkItems(items, chunkSize) {
+      const chunks = [];
+      for (let i = 0; i < items.length; i += chunkSize) {
+        chunks.push(items.slice(i, i + chunkSize));
+      }
+      return chunks;
+    }
+
     // =========================================================================
-    // عرض الجدول على الشاشة + أقسام الطباعة المنفصلة لكل يوم (بدون توقيعات)
+    // عرض الجدول على الشاشة + طباعة بدون عمود التاريخ (القائم بالمرور كل 6 أجهزة)
     // =========================================================================
     function renderAll() {
       document.getElementById('records-count-badge').textContent = records.length;
@@ -1544,59 +1555,53 @@
         const thead = document.createElement('thead');
         thead.innerHTML = `
           <tr>
-            <th style="width: 13%; text-align: center;">التاريخ</th>
-            <th style="width: 19%;">الجهاز</th>
-            <th style="width: 36%;">الإجراءات / الحالة</th>
-            <th style="width: 17%; text-align: center;">القائم بالمرور</th>
-            <th style="width: 15%;">المسؤول / الحاضر</th>
+            <th style="width: 21%;">الجهاز</th>
+            <th style="width: 41%;">الإجراءات / الحالة</th>
+            <th style="width: 20%; text-align: center;">القائم بالمرور</th>
+            <th style="width: 18%;">المسؤول / الحاضر</th>
           </tr>
         `;
         table.appendChild(thead);
 
         const tbody = document.createElement('tbody');
-        const span = group.items.length;
         const inspectors = getUniqueInspectorsForGroup(group.items);
+        const groupsOfSix = chunkItems(group.items, 6);
 
-        group.items.forEach((rec, idx) => {
-          const tr = document.createElement('tr');
+        groupsOfSix.forEach((sixChunk) => {
+          const span = sixChunk.length;
 
-          if (idx === 0) {
-            const tdDate = document.createElement('td');
-            tdDate.rowSpan = span;
-            tdDate.style.textAlign = 'center';
-            tdDate.style.fontWeight = '800';
-            tdDate.textContent = group.date;
-            tr.appendChild(tdDate);
-          }
+          sixChunk.forEach((rec, idx) => {
+            const tr = document.createElement('tr');
 
-          const tdDevice = document.createElement('td');
-          tdDevice.style.fontWeight = '700';
-          tdDevice.textContent = rec.device;
-          tr.appendChild(tdDevice);
+            const tdDevice = document.createElement('td');
+            tdDevice.style.fontWeight = '700';
+            tdDevice.textContent = rec.device;
+            tr.appendChild(tdDevice);
 
-          const tdProc = document.createElement('td');
-          tdProc.textContent = rec.procedure;
-          tr.appendChild(tdProc);
+            const tdProc = document.createElement('td');
+            tdProc.textContent = rec.procedure;
+            tr.appendChild(tdProc);
 
-          if (idx === 0) {
-            const tdEng = document.createElement('td');
-            tdEng.rowSpan = span;
-            tdEng.style.textAlign = 'center';
-            tdEng.style.fontWeight = '800';
-            tdEng.style.lineHeight = '1.5';
-            inspectors.forEach((name, i) => {
-              const line = document.createElement('div');
-              line.textContent = i < inspectors.length - 1 ? `${name}،` : name;
-              tdEng.appendChild(line);
-            });
-            tr.appendChild(tdEng);
-          }
+            if (idx === 0) {
+              const tdEng = document.createElement('td');
+              tdEng.rowSpan = span;
+              tdEng.style.textAlign = 'center';
+              tdEng.style.fontWeight = '800';
+              tdEng.style.lineHeight = '1.45';
+              inspectors.forEach((name, i) => {
+                const line = document.createElement('div');
+                line.textContent = i < inspectors.length - 1 ? `${name}،` : name;
+                tdEng.appendChild(line);
+              });
+              tr.appendChild(tdEng);
+            }
 
-          const tdStaff = document.createElement('td');
-          tdStaff.textContent = rec.staff;
-          tr.appendChild(tdStaff);
+            const tdStaff = document.createElement('td');
+            tdStaff.textContent = rec.staff;
+            tr.appendChild(tdStaff);
 
-          tbody.appendChild(tr);
+            tbody.appendChild(tr);
+          });
         });
 
         table.appendChild(tbody);
