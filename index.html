@@ -36,7 +36,8 @@
           },
           boxShadow: {
             apple: '0 10px 30px -10px rgba(10, 22, 40, 0.06), 0 1px 3px 0 rgba(10, 22, 40, 0.04)',
-            float: '0 24px 54px -14px rgba(10, 22, 40, 0.16), 0 4px 12px -2px rgba(10, 22, 40, 0.06)'
+            float: '0 24px 54px -14px rgba(10, 22, 40, 0.16), 0 4px 12px -2px rgba(10, 22, 40, 0.06)',
+            glass: '0 18px 42px -12px rgba(10, 22, 40, 0.16), 0 2px 8px rgba(10, 22, 40, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)'
           }
         }
       }
@@ -56,10 +57,70 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* ضبط حقول التاريخ والشهر على Safari في الآيفون حتى يظهر النص بوضوح */
+    input[type="date"],
+    input[type="month"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 46px;
+      line-height: 1.4;
+      text-align: right;
+      display: block;
+      width: 100%;
+    }
+
+    input[type="date"]::-webkit-date-and-time-value,
+    input[type="month"]::-webkit-date-and-time-value {
+      text-align: right;
+      min-height: 1.4em;
+      display: flex;
+      align-items: center;
+    }
+
     .frosted-bar {
       background-color: rgba(255, 255, 255, 0.84);
       backdrop-filter: saturate(180%) blur(18px);
       -webkit-backdrop-filter: saturate(180%) blur(18px);
+    }
+
+    /* قائمة منسدلة زجاجية شفافة موحدة للموبايل واللاب توب */
+    .liquid-dropdown-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      max-height: 220px;
+      overflow-y: auto;
+      border-radius: 1.15rem;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(200%) blur(22px);
+      -webkit-backdrop-filter: saturate(200%) blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 42px -12px rgba(10, 22, 40, 0.18), 0 4px 12px rgba(10, 22, 40, 0.06);
+      padding: 6px;
+    }
+
+    .liquid-dropdown-option {
+      width: 100%;
+      text-align: right;
+      padding: 9px 12px;
+      border-radius: 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0A1628;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .liquid-dropdown-option:hover,
+    .liquid-dropdown-option.is-selected {
+      background: rgba(0, 109, 132, 0.12);
+      color: #005366;
     }
 
     /* شبكة إدخال تكيفية للموبايل والتابلت واللاب توب */
@@ -236,7 +297,6 @@
           </div>
 
           <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-            <!-- مؤشر حالة بسيط وهادئ للمزامنة -->
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-clinical-line text-xs font-bold text-clinical-ink" title="حالة الحفظ والمزامنة">
               <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
               <span id="sync-status-label">محلي</span>
@@ -273,10 +333,10 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:py-8">
 
       <!-- =============================================================== -->
-      <!-- الشاشة الأولى: تسجيل المرور (خانات كتابة حرة باقتراحات تلقائية) -->
+      <!-- الشاشة الأولى: تسجيل المرور (قوائم زجاجية للجهاز والمسؤول فقط) -->
       <!-- =============================================================== -->
       <section id="view-entry" class="space-y-4 no-print">
-        <form id="inspection-form" class="bg-white rounded-3xl border border-clinical-line shadow-apple p-5 sm:p-7 lg:p-8 inspection-layout">
+        <form id="inspection-form" class="bg-white rounded-3xl border border-clinical-line shadow-apple p-5 sm:p-7 lg:p-8 inspection-layout" autocomplete="off">
 
           <!-- العمود الأول: التاريخ + الجهاز + الإجراءات -->
           <div class="space-y-5">
@@ -287,18 +347,26 @@
                 class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
             </div>
 
-            <!-- الجهاز (كتابة حرة + اقتراحات datalist تلقائية) -->
-            <div class="space-y-2">
+            <!-- الجهاز (كتابة حرة + قائمة زجاجية منسدلة داخل الصفحة) -->
+            <div class="space-y-2 relative" data-dropdown-wrapper="device-input">
               <div class="flex items-center justify-between gap-2">
                 <label for="device-input" class="block text-sm font-extrabold text-clinical-ink">الجهاز</label>
                 <button type="button" data-open-list-modal="devices"
                   class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
-                تعديل
+                  تعديل
                 </button>
               </div>
-              <input type="text" id="device-input" list="devices-datalist" required placeholder="اكتب اسم الجهاز أو اختر من الاقتراحات..."
-                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
-              <datalist id="devices-datalist"></datalist>
+              <div class="relative flex items-center">
+                <input type="text" id="device-input" required placeholder="اكتب اسم الجهاز أو اختر من القائمة..."
+                  class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 pl-10 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+                <button type="button" data-dropdown-toggle="device-input" aria-label="فتح قائمة الأجهزة"
+                  class="absolute left-2.5 p-1.5 rounded-xl text-clinical-muted hover:text-clinical-accent hover:bg-clinical-silver/60 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+              <div id="device-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
 
             <!-- الإجراءات / الحالة + صياغات سريعة -->
@@ -316,7 +384,7 @@
                 </button>
                 <button type="button" data-note="يوجد عطل بالجهاز وجاري عمل اللازم"
                   class="note-chip px-3 py-2 rounded-xl text-xs font-bold bg-[#F8FAFC] border border-clinical-line text-clinical-ink hover:border-clinical-accent hover:text-clinical-accent hover:bg-clinical-accentSoft/60 active:scale-[0.99] transition cursor-pointer">
-                 يوجد عطل بالجهاز وجاري عمل اللازم
+                  يوجد عطل بالجهاز وجاري عمل اللازم
                 </button>
               </div>
 
@@ -327,34 +395,41 @@
 
           <!-- العمود الثاني: القائم بالمرور + المسؤول / الحاضر -->
           <div class="space-y-5">
-            <!-- القائم بالمرور (اختيار متعدد من المحفوظ + كتابة حرة تدعم أكثر من اسم) -->
+            <!-- القائم بالمرور (أزرار اختيار مباشر + كتابة حرة بدون قائمة منسدلة) -->
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="engineer-input" class="block text-sm font-extrabold text-clinical-ink">القائم بالمرور</label>
                 <button type="button" data-open-list-modal="engineers"
                   class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
-                 تعديل
+                  تعديل
                 </button>
               </div>
               <div id="saved-engineers-chips" class="flex flex-wrap gap-2"></div>
-              <input type="text" id="engineer-input" list="engineers-datalist" required placeholder="اختر من الأسماء أو اكتب مثال: محمد أحمد + أحمد سامي"
+              <input type="text" id="engineer-input" required placeholder="اضغط على الأسماء بالأعلى أو اكتب مثال: محمد أحمد + أحمد سامي"
                 class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
-              <datalist id="engineers-datalist"></datalist>
-              <p class="text-[11px] sm:text-xs text-clinical-muted">يمكنك اختيار اسم أو أكثر من الأسماء المحفوظة أو كتابتها مباشرة مفصولة بعلامة <strong>+</strong> أو فاصلة <strong>،</strong></p>
+              <p class="text-[11px] sm:text-xs text-clinical-muted">يمكنك اختيار اسم أو أكثر بالضغط على الأسماء بالأعلى أو كتابتها مباشرة مفصولة بعلامة <strong>+</strong> أو فاصلة <strong>،</strong></p>
             </div>
 
-            <!-- المسؤول / الحاضر (كتابة حرة + اقتراحات datalist تلقائية) -->
-            <div class="space-y-2">
+            <!-- المسؤول / الحاضر (كتابة حرة + قائمة زجاجية منسدلة داخل الصفحة) -->
+            <div class="space-y-2 relative" data-dropdown-wrapper="staff-input">
               <div class="flex items-center justify-between gap-2">
                 <label for="staff-input" class="block text-sm font-extrabold text-clinical-ink">المسؤول</label>
                 <button type="button" data-open-list-modal="staff"
                   class="text-xs font-extrabold text-clinical-accent hover:underline cursor-pointer">
-                 تعديل
+                  تعديل
                 </button>
               </div>
-              <input type="text" id="staff-input" list="staff-datalist" required placeholder="اكتب اسم المسؤول أو الفني الحاضر..."
-                class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
-              <datalist id="staff-datalist"></datalist>
+              <div class="relative flex items-center">
+                <input type="text" id="staff-input" required placeholder="اكتب اسم المسؤول أو اختر من القائمة..."
+                  class="w-full rounded-2xl border border-clinical-line bg-[#F8FAFC] px-4 py-3 pl-10 text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent focus:ring-4 focus:ring-clinical-accent/10 outline-none transition" />
+                <button type="button" data-dropdown-toggle="staff-input" aria-label="فتح قائمة المسؤولين"
+                  class="absolute left-2.5 p-1.5 rounded-xl text-clinical-muted hover:text-clinical-accent hover:bg-clinical-silver/60 transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+              <div id="staff-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
           </div>
 
@@ -400,7 +475,7 @@
                 <button type="button" id="clear-month-btn" class="text-[11px] font-extrabold text-clinical-accent hover:underline cursor-pointer">كل الشهور</button>
               </div>
               <input type="month" id="filter-month"
-                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
             </div>
 
             <div>
@@ -409,26 +484,42 @@
                 <button type="button" id="clear-date-btn" class="text-[11px] font-extrabold text-clinical-accent hover:underline cursor-pointer">الكل</button>
               </div>
               <input type="date" id="filter-date"
-                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
             </div>
 
-            <div>
+            <div class="relative" data-dropdown-wrapper="filter-inspector">
               <label for="filter-inspector" class="block text-xs font-bold text-clinical-muted mb-1">القائم بالمرور</label>
-              <input type="text" id="filter-inspector" list="filter-inspectors-datalist" placeholder="كل القائمين بالمرور"
-                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
-              <datalist id="filter-inspectors-datalist"></datalist>
+              <div class="relative flex items-center">
+                <input type="text" id="filter-inspector" placeholder="كل القائمين بالمرور" autocomplete="off"
+                  class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 pl-8 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+                <button type="button" data-dropdown-toggle="filter-inspector" aria-label="قائمة القائمين بالمرور"
+                  class="absolute left-1.5 p-1 rounded-lg text-clinical-muted hover:text-clinical-accent cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+              <div id="filter-inspector-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
 
-            <div>
+            <div class="relative" data-dropdown-wrapper="filter-device">
               <label for="filter-device" class="block text-xs font-bold text-clinical-muted mb-1">الجهاز</label>
-              <input type="text" id="filter-device" list="filter-devices-datalist" placeholder="كل الأجهزة"
-                class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
-              <datalist id="filter-devices-datalist"></datalist>
+              <div class="relative flex items-center">
+                <input type="text" id="filter-device" placeholder="كل الأجهزة" autocomplete="off"
+                  class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 pl-8 text-xs sm:text-sm font-semibold text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
+                <button type="button" data-dropdown-toggle="filter-device" aria-label="قائمة الأجهزة"
+                  class="absolute left-1.5 p-1 rounded-lg text-clinical-muted hover:text-clinical-accent cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+              <div id="filter-device-dropdown" class="liquid-dropdown-panel hidden"></div>
             </div>
 
             <div>
               <label for="filter-search" class="block text-xs font-bold text-clinical-muted mb-1">بحث عام</label>
-              <input type="text" id="filter-search" placeholder="ابحث في الإجراء أو المسؤول..."
+              <input type="text" id="filter-search" placeholder="ابحث في الإجراء أو المسؤول..." autocomplete="off"
                 class="w-full rounded-xl border border-clinical-line bg-[#F8FAFC] px-3 py-2 text-xs sm:text-sm text-clinical-ink focus:bg-white focus:border-clinical-accent outline-none" />
             </div>
           </div>
@@ -534,17 +625,14 @@
     const RECORDS_STORAGE_KEY = 'rad_log_records_v4';
     const LISTS_STORAGE_KEY = 'rad_log_custom_lists_v1';
 
-    // قوائم افتراضية فارغة ليضيف المستخدم أسماءه وأجهزته بنفسه من داخل التطبيق
-    const EMPTY_LISTS = {
-      engineers: [],
-      devices: [],
-      staff: []
-    };
-
     let records = loadLocalRecords();
     let customLists = loadLocalLists();
     let activeListCategory = 'engineers';
     let pendingDeleteId = null;
+
+    let cachedDevices = [];
+    let cachedEngineers = [];
+    let cachedStaff = [];
 
     function isFirebaseConfigured() {
       return (
@@ -677,22 +765,19 @@
         if (listsRes && listsRes.ok) {
           const remoteLists = await listsRes.json();
           if (remoteLists && typeof remoteLists === 'object') {
-            const mergedEngineers = Array.from(new Set([
-              ...(Array.isArray(remoteLists.engineers) ? remoteLists.engineers : []),
-              ...customLists.engineers
-            ]));
-            const mergedDevices = Array.from(new Set([
-              ...(Array.isArray(remoteLists.devices) ? remoteLists.devices : []),
-              ...customLists.devices
-            ]));
-            const mergedStaff = Array.from(new Set([
-              ...(Array.isArray(remoteLists.staff) ? remoteLists.staff : []),
-              ...customLists.staff
-            ]));
             customLists = {
-              engineers: mergedEngineers,
-              devices: mergedDevices,
-              staff: mergedStaff
+              engineers: Array.from(new Set([
+                ...(Array.isArray(remoteLists.engineers) ? remoteLists.engineers : []),
+                ...customLists.engineers
+              ])),
+              devices: Array.from(new Set([
+                ...(Array.isArray(remoteLists.devices) ? remoteLists.devices : []),
+                ...customLists.devices
+              ])),
+              staff: Array.from(new Set([
+                ...(Array.isArray(remoteLists.staff) ? remoteLists.staff : []),
+                ...customLists.staff
+              ]))
             };
             saveLocalLists();
           }
@@ -758,9 +843,91 @@
     }
 
     // =========================================================================
-    // تحديث الاقتراحات التلقائية (datalists) وأزرار اختيار القائمين بالمرور
+    // القوائم المنسدلة الزجاجية المخصصة (Liquid Glass Dropdowns)
     // =========================================================================
-    function updateDatalists() {
+    const DROPDOWN_CONFIG = [
+      { inputId: 'device-input', dropdownId: 'device-dropdown', source: () => cachedDevices, multi: false },
+      { inputId: 'staff-input', dropdownId: 'staff-dropdown', source: () => cachedStaff, multi: false },
+      { inputId: 'filter-device', dropdownId: 'filter-device-dropdown', source: () => cachedDevices, multi: false },
+      { inputId: 'filter-inspector', dropdownId: 'filter-inspector-dropdown', source: () => cachedEngineers, multi: false }
+    ];
+
+    function closeAllLiquidDropdowns(exceptDropdownId) {
+      DROPDOWN_CONFIG.forEach((cfg) => {
+        if (cfg.dropdownId !== exceptDropdownId) {
+          const panel = document.getElementById(cfg.dropdownId);
+          if (panel) panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderLiquidDropdown(inputId, forceOpen) {
+      const cfg = DROPDOWN_CONFIG.find((c) => c.inputId === inputId);
+      if (!cfg) return;
+
+      const input = document.getElementById(cfg.inputId);
+      const panel = document.getElementById(cfg.dropdownId);
+      if (!input || !panel) return;
+
+      const allItems = cfg.source();
+      const rawQuery = input.value.trim();
+      const filterTerm = rawQuery.toLowerCase();
+
+      const filtered = allItems.filter((item) => {
+        if (!filterTerm) return true;
+        return String(item).toLowerCase().includes(filterTerm);
+      });
+
+      panel.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-3 py-2.5 text-xs font-bold text-clinical-muted text-center';
+        empty.textContent = allItems.length === 0
+          ? 'لا توجد عناصر محفوظة بعد — يمكنك الكتابة مباشرة أو الضغط على "تعديل" للإضافة'
+          : 'لا توجد نتائج مطابقة للكتابة';
+        panel.appendChild(empty);
+      } else {
+        filtered.forEach((item) => {
+          const isSelected = rawQuery.toLowerCase() === String(item).toLowerCase();
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `liquid-dropdown-option ${isSelected ? 'is-selected' : ''}`;
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = item;
+          btn.appendChild(labelSpan);
+
+          if (isSelected) {
+            const tagSpan = document.createElement('span');
+            tagSpan.className = 'text-[11px] font-extrabold text-clinical-accent';
+            tagSpan.textContent = 'محدد';
+            btn.appendChild(tagSpan);
+          }
+
+          btn.addEventListener('mousedown', (e) => e.preventDefault());
+          btn.addEventListener('click', () => {
+            input.value = item;
+            panel.classList.add('hidden');
+            if (inputId === 'filter-device' || inputId === 'filter-inspector') {
+              renderRecordsTable();
+              renderPrintSections();
+            }
+            input.focus();
+          });
+
+          panel.appendChild(btn);
+        });
+      }
+
+      if (forceOpen) {
+        closeAllLiquidDropdowns(cfg.dropdownId);
+        panel.classList.remove('hidden');
+      }
+    }
+
+    function updateDropdownData() {
       const devicesSet = new Set(customLists.devices);
       const engineersSet = new Set(customLists.engineers);
       const staffSet = new Set(customLists.staff);
@@ -769,20 +936,14 @@
         if (rec.device) devicesSet.add(rec.device);
         if (rec.engineer) {
           splitInspectorNames(rec.engineer).forEach((name) => engineersSet.add(name));
-          engineersSet.add(rec.engineer);
         }
         if (rec.staff) staffSet.add(rec.staff);
       });
 
-      const deviceArr = Array.from(devicesSet);
-      const engineerArr = Array.from(engineersSet);
-      const staffArr = Array.from(staffSet);
+      cachedDevices = Array.from(devicesSet);
+      cachedEngineers = Array.from(engineersSet);
+      cachedStaff = Array.from(staffSet);
 
-      populateDatalist('devices-datalist', deviceArr);
-      populateDatalist('engineers-datalist', engineerArr);
-      populateDatalist('staff-datalist', staffArr);
-      populateDatalist('filter-devices-datalist', deviceArr);
-      populateDatalist('filter-inspectors-datalist', engineerArr);
       renderSavedEngineerChips();
     }
 
@@ -821,17 +982,6 @@
       });
     }
 
-    function populateDatalist(elementId, values) {
-      const dl = document.getElementById(elementId);
-      if (!dl) return;
-      dl.innerHTML = '';
-      values.forEach((val) => {
-        const opt = document.createElement('option');
-        opt.value = val;
-        dl.appendChild(opt);
-      });
-    }
-
     // =========================================================================
     // إدارة القوائم والأسماء (إضافة / تعديل / حذف)
     // =========================================================================
@@ -842,6 +992,7 @@
     }
 
     function openListsModal(category) {
+      closeAllLiquidDropdowns();
       activeListCategory = category || 'engineers';
       document.getElementById('lists-modal-title').textContent = `إدارة القوائم والأسماء - ${getCategoryLabel(activeListCategory)}`;
       document.getElementById('new-list-item-input').placeholder =
@@ -917,7 +1068,7 @@
             currentArr[index] = updatedVal;
             customLists[activeListCategory] = Array.from(new Set(currentArr));
             saveLocalLists();
-            updateDatalists();
+            updateDropdownData();
             renderListsModalItems();
             showToast('تم تحديث العنصر');
             await putListsToFirebase();
@@ -945,7 +1096,7 @@
         delBtn.addEventListener('click', async () => {
           customLists[activeListCategory] = customLists[activeListCategory].filter((_, i) => i !== index);
           saveLocalLists();
-          updateDatalists();
+          updateDropdownData();
           renderListsModalItems();
           showToast('تم حذف العنصر');
           await putListsToFirebase();
@@ -1014,7 +1165,7 @@
     // =========================================================================
     function renderAll() {
       document.getElementById('records-count-badge').textContent = records.length;
-      updateDatalists();
+      updateDropdownData();
       renderRecordsTable();
       renderPrintSections();
     }
@@ -1119,7 +1270,6 @@
         const section = document.createElement('div');
         section.className = 'print-date-section';
 
-        // ترويسة بسيطة لكل يوم بدون أي توقيعات في الأسفل
         const header = document.createElement('div');
         header.className = 'pb-2 border-b-2 border-slate-900 flex justify-between items-end';
 
@@ -1280,6 +1430,7 @@
     // التنقل بين الشاشتين وإدارة الأحداث
     // =========================================================================
     function switchTab(tabName) {
+      closeAllLiquidDropdowns();
       const isEntry = tabName === 'entry';
       document.getElementById('view-entry').classList.toggle('hidden', !isEntry);
       document.getElementById('view-list').classList.toggle('hidden', isEntry);
@@ -1299,7 +1450,7 @@
     }
 
     // =========================================================================
-    // إدارة الدخول الموحد (Service / Service) عبر sessionStorage (ينتهي عند قفل المتصفح)
+    // إدارة الدخول الموحد (Service / Service) عبر sessionStorage
     // =========================================================================
     function cleanupLegacyLocalAuth() {
       try {
@@ -1351,6 +1502,55 @@
         setSyncStatus('local', 'محلي');
       }
 
+      // تحديث حالة الأزرار السريعة للقائم بالمرور عند الكتابة اليدوية
+      document.getElementById('engineer-input').addEventListener('input', () => {
+        renderSavedEngineerChips();
+      });
+
+      // تفعيل القوائم المنسدلة الزجاجية المخصصة (للجهاز والمسؤول وفلاتر البحث فقط)
+      DROPDOWN_CONFIG.forEach((cfg) => {
+        const input = document.getElementById(cfg.inputId);
+        const panel = document.getElementById(cfg.dropdownId);
+        if (!input || !panel) return;
+
+        input.addEventListener('focus', () => {
+          renderLiquidDropdown(cfg.inputId, true);
+        });
+
+        input.addEventListener('input', () => {
+          if (cfg.inputId === 'filter-device' || cfg.inputId === 'filter-inspector') {
+            renderRecordsTable();
+            renderPrintSections();
+          }
+          renderLiquidDropdown(cfg.inputId, true);
+        });
+      });
+
+      document.querySelectorAll('[data-dropdown-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const targetId = btn.getAttribute('data-dropdown-toggle');
+          const cfg = DROPDOWN_CONFIG.find((c) => c.inputId === targetId);
+          if (!cfg) return;
+          const panel = document.getElementById(cfg.dropdownId);
+          const isOpen = panel && !panel.classList.contains('hidden');
+          if (isOpen) {
+            panel.classList.add('hidden');
+          } else {
+            renderLiquidDropdown(targetId, true);
+            document.getElementById(targetId)?.focus();
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        const insideWrapper = e.target.closest('[data-dropdown-wrapper]');
+        if (!insideWrapper) {
+          closeAllLiquidDropdowns();
+        }
+      });
+
       window.addEventListener('pageshow', (event) => {
         if (event.persisted) {
           syncGateVisibility();
@@ -1393,7 +1593,7 @@
         if (!customLists[activeListCategory].includes(val)) {
           customLists[activeListCategory].push(val);
           saveLocalLists();
-          updateDatalists();
+          updateDropdownData();
           renderListsModalItems();
           showToast('تمت الإضافة وحفظ القائمة');
           await putListsToFirebase();
@@ -1402,10 +1602,6 @@
         }
         input.value = '';
         input.focus();
-      });
-
-      document.getElementById('engineer-input').addEventListener('input', () => {
-        renderSavedEngineerChips();
       });
 
       // أزرار الصياغات السريعة للإجراءات
@@ -1426,6 +1622,7 @@
       // حفظ سجل مرور جديد
       document.getElementById('inspection-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        closeAllLiquidDropdowns();
 
         const dateVal = document.getElementById('inspection-date').value || getTodayDate();
         const device = document.getElementById('device-input').value.trim();
@@ -1453,7 +1650,6 @@
         saveLocalRecords();
         renderAll();
 
-        // تفريغ حقل الجهاز والإجراءات مع إبقاء التاريخ واسم القائم بالمرور لتسهيل إدخال أجهزة نفس اليوم
         document.getElementById('device-input').value = '';
         document.getElementById('procedure-input').value = '';
         document.getElementById('device-input').focus();
@@ -1478,14 +1674,6 @@
       });
       document.getElementById('clear-date-btn').addEventListener('click', () => {
         document.getElementById('filter-date').value = '';
-        renderRecordsTable();
-        renderPrintSections();
-      });
-      document.getElementById('filter-inspector').addEventListener('input', () => {
-        renderRecordsTable();
-        renderPrintSections();
-      });
-      document.getElementById('filter-device').addEventListener('input', () => {
         renderRecordsTable();
         renderPrintSections();
       });
@@ -1549,6 +1737,7 @@
 
       // تسجيل الخروج
       document.getElementById('logout-btn').addEventListener('click', () => {
+        closeAllLiquidDropdowns();
         setAuthenticated(false);
         const passInput = document.getElementById('login-password');
         passInput.type = 'password';
