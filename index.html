@@ -239,45 +239,82 @@
       }
     }
 
-    /* تنسيق الطباعة وتصدير PDF: A4 أفقي وفصل كل تاريخ في صفحة مستقلة بدون توقيعات */
+    .print-only {
+      display: none;
+    }
+
+    /* تنسيق الطباعة وتصدير PDF: التاريخ والقائم بالمرور بطول اليوم، وكل يوم في صفحة مستقلة */
     @media print {
       @page {
         size: A4 landscape;
-        margin: 10mm;
+        margin: 10mm 12mm;
       }
 
-      body {
-        background-color: #ffffff !important;
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
         background-image: none !important;
         color: #000000 !important;
-        font-size: 12pt;
+        font-size: 11pt !important;
+        overflow: visible !important;
       }
 
-      .no-print {
+      #view-entry,
+      #inspection-form,
+      .inspection-layout,
+      .no-print,
+      #login-gate,
+      .liquid-fixed-header,
+      #toast-area,
+      #center-picker-modal,
+      #lists-modal,
+      #delete-modal {
         display: none !important;
+        visibility: hidden !important;
       }
 
-      .print-only {
+      #main-app-wrapper,
+      #main-app-wrapper > main,
+      #view-list {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      #print-sections-container,
+      .print-only,
+      .print-container {
         display: block !important;
         visibility: visible !important;
         position: static !important;
-      }
-
-      .print-container {
-        box-shadow: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
         overflow: visible !important;
-        display: block !important;
       }
 
       .print-date-section {
         display: block !important;
+        visibility: visible !important;
         width: 100% !important;
-        margin-bottom: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
       }
 
       .print-date-section + .print-date-section {
@@ -285,36 +322,77 @@
         break-before: page !important;
       }
 
+      .print-day-header {
+        display: flex !important;
+        visibility: visible !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+        padding-bottom: 6px !important;
+        margin-bottom: 8px !important;
+        border-bottom: 2px solid #0f172a !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      .print-day-title {
+        font-size: 13pt !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+        margin: 0 !important;
+      }
+
+      .print-day-meta {
+        font-size: 10pt !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+        text-align: left !important;
+      }
+
       .print-date-section table {
+        display: table !important;
+        visibility: visible !important;
         width: 100% !important;
-        min-width: 0 !important;
         border-collapse: collapse !important;
-        margin-top: 8px;
+        table-layout: fixed !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+
+      .print-date-section thead {
+        display: table-header-group !important;
+      }
+
+      .print-date-section tbody {
+        display: table-row-group !important;
+      }
+
+      .print-date-section tr {
+        display: table-row !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
 
       .print-date-section th,
       .print-date-section td {
+        display: table-cell !important;
+        visibility: visible !important;
         border: 1px solid #1e293b !important;
-        padding: 6px 8px !important;
+        padding: 7px 9px !important;
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
         color: #000000 !important;
         background-color: #ffffff !important;
         vertical-align: middle !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
       }
 
       .print-date-section th {
         background-color: #e2e8f0 !important;
         font-weight: 800 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-
-      .print-date-section tr {
-        page-break-inside: avoid;
-      }
-    }
-
-    .print-only {
-      display: none;
     }
   </style>
 </head>
@@ -645,7 +723,7 @@
           </div>
         </div>
 
-        <!-- حاوية الطباعة الرسمية (كل تاريخ في جدول وقسم مستقل بفاصل صفحة page-break-before: always بدون توقيعات) -->
+        <!-- حاوية الطباعة الرسمية (كل تاريخ في صفحة جديدة مستقلة، والتاريخ والقائم بالمرور بطول اليوم) -->
         <div id="print-sections-container" class="print-only print-container"></div>
       </section>
     </main>
@@ -1446,16 +1524,16 @@
         section.className = 'print-date-section';
 
         const header = document.createElement('div');
-        header.className = 'pb-2 border-b-2 border-slate-900 flex justify-between items-end';
+        header.className = 'print-day-header';
 
         const titleWrap = document.createElement('div');
         const h1 = document.createElement('h1');
-        h1.className = 'text-base font-extrabold';
+        h1.className = 'print-day-title';
         h1.textContent = 'دفتر مرور أجهزة الأشعة - الإدارة الهندسية';
         titleWrap.appendChild(h1);
 
         const metaWrap = document.createElement('div');
-        metaWrap.className = 'text-xs font-bold text-left';
+        metaWrap.className = 'print-day-meta';
         metaWrap.textContent = `تاريخ المرور: ${group.date}  |  عدد الأجهزة: ${group.items.length}`;
 
         header.appendChild(titleWrap);
@@ -1466,11 +1544,11 @@
         const thead = document.createElement('thead');
         thead.innerHTML = `
           <tr>
-            <th style="width: 110px; text-align: center;">التاريخ</th>
-            <th style="width: 180px;">الجهاز</th>
-            <th>الإجراءات / الحالة</th>
-            <th style="width: 170px; text-align: center;">القائم بالمرور</th>
-            <th style="width: 140px;">المسؤول / الحاضر</th>
+            <th style="width: 13%; text-align: center;">التاريخ</th>
+            <th style="width: 19%;">الجهاز</th>
+            <th style="width: 36%;">الإجراءات / الحالة</th>
+            <th style="width: 17%; text-align: center;">القائم بالمرور</th>
+            <th style="width: 15%;">المسؤول / الحاضر</th>
           </tr>
         `;
         table.appendChild(thead);
@@ -1504,7 +1582,8 @@
             const tdEng = document.createElement('td');
             tdEng.rowSpan = span;
             tdEng.style.textAlign = 'center';
-            tdEng.style.fontWeight = '700';
+            tdEng.style.fontWeight = '800';
+            tdEng.style.lineHeight = '1.5';
             inspectors.forEach((name, i) => {
               const line = document.createElement('div');
               line.textContent = i < inspectors.length - 1 ? `${name}،` : name;
