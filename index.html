@@ -243,10 +243,10 @@
       display: none;
     }
 
-    /* تنسيق الطباعة وتصدير PDF: عرض أفقي كامل بهوامش 10mm، خط أكبر ومقروء، بدون عمود التاريخ، القائم بالمرور كل 6 أجهزة، وكل يوم في ورقة مستقلة */
+    /* تنسيق الطباعة وتصدير PDF: A4 بالطول (210mm x 297mm) بهوامش 10mm يمين وشمال وأسفل، والجدول يكمل بطول الصفحة وسطر القائم بالمرور أسفل الجدول مرة واحدة */
     @media print {
       @page {
-        size: A4 landscape;
+        size: A4 portrait;
         margin: 10mm;
       }
 
@@ -259,7 +259,7 @@
         background: #ffffff !important;
         background-image: none !important;
         color: #000000 !important;
-        font-size: 11pt !important;
+        font-size: 11.5pt !important;
         overflow: visible !important;
       }
 
@@ -329,8 +329,8 @@
         width: 100% !important;
         justify-content: space-between !important;
         align-items: flex-end !important;
-        padding-bottom: 5px !important;
-        margin: 0 0 8px 0 !important;
+        padding-bottom: 4px !important;
+        margin: 0 0 6px 0 !important;
         border-bottom: 2px solid #0f172a !important;
         break-after: avoid !important;
         page-break-after: avoid !important;
@@ -382,9 +382,9 @@
         display: table-cell !important;
         visibility: visible !important;
         border: 1px solid #0f172a !important;
-        padding: 5.5px 8px !important;
+        padding: 4px 7px !important;
         font-size: 11pt !important;
-        line-height: 1.38 !important;
+        line-height: 1.3 !important;
         color: #000000 !important;
         background-color: #ffffff !important;
         vertical-align: middle !important;
@@ -395,6 +395,26 @@
       .print-date-section th {
         background-color: #e2e8f0 !important;
         font-weight: 800 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .print-inspectors-footer {
+        display: block !important;
+        visibility: visible !important;
+        width: 100% !important;
+        margin-top: 6px !important;
+        padding: 5px 8px !important;
+        border: 1.2px solid #0f172a !important;
+        background-color: #f8fafc !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+        font-weight: 800 !important;
+        line-height: 1.35 !important;
+        break-before: avoid !important;
+        page-break-before: avoid !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -638,7 +658,7 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h2 class="text-sm sm:text-lg font-extrabold text-clinical-ink">القائمة والتصدير</h2>
-              <p class="text-[11px] sm:text-xs text-clinical-muted font-semibold mt-0.5">تصفية السجلات وتصديرها بصيغة Excel أو طباعة PDF (A4 أفقي)</p>
+              <p class="text-[11px] sm:text-xs text-clinical-muted font-semibold mt-0.5">تصفية السجلات وتصديرها بصيغة Excel أو طباعة PDF (A4 طولي)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="export-excel-btn"
@@ -728,7 +748,7 @@
           </div>
         </div>
 
-        <!-- حاوية الطباعة الرسمية (تنسيق أفقي كامل بهوامش 10mm، بدون عمود التاريخ، القائم بالمرور كل 6 أجهزة، وكل يوم في ورقة مستقلة) -->
+        <!-- حاوية الطباعة الرسمية (A4 بالطول: جدول 3 أعمدة يكمل بطول الصفحة + سطر القائم بالمرور أسفل الجدول مرة واحدة) -->
         <div id="print-sections-container" class="print-only print-container"></div>
       </section>
     </main>
@@ -1418,16 +1438,8 @@
       return names.length > 0 ? names : ['—'];
     }
 
-    function chunkItems(items, chunkSize) {
-      const chunks = [];
-      for (let i = 0; i < items.length; i += chunkSize) {
-        chunks.push(items.slice(i, i + chunkSize));
-      }
-      return chunks;
-    }
-
     // =========================================================================
-    // عرض الجدول على الشاشة + طباعة بدون عمود التاريخ (القائم بالمرور كل 6 أجهزة)
+    // عرض الجدول على الشاشة + طباعة A4 بالطول مع استكمال الصفحة وسطر القائم بالمرور أسفل الجدول
     // =========================================================================
     function renderAll() {
       document.getElementById('records-count-badge').textContent = records.length;
@@ -1557,57 +1569,43 @@
         const thead = document.createElement('thead');
         thead.innerHTML = `
           <tr>
-            <th style="width: 19%;">الجهاز</th>
-            <th style="width: 46%;">الإجراءات / الحالة</th>
-            <th style="width: 18%; text-align: center;">القائم بالمرور</th>
-            <th style="width: 17%;">المسؤول / الحاضر</th>
+            <th style="width: 22%;">الجهاز</th>
+            <th style="width: 56%;">الإجراءات / الحالة</th>
+            <th style="width: 22%;">المسؤول / الحاضر</th>
           </tr>
         `;
         table.appendChild(thead);
 
         const tbody = document.createElement('tbody');
-        const inspectors = getUniqueInspectorsForGroup(group.items);
-        const groupsOfSix = chunkItems(group.items, 6);
 
-        groupsOfSix.forEach((sixChunk) => {
-          const span = sixChunk.length;
+        group.items.forEach((rec) => {
+          const tr = document.createElement('tr');
 
-          sixChunk.forEach((rec, idx) => {
-            const tr = document.createElement('tr');
+          const tdDevice = document.createElement('td');
+          tdDevice.style.fontWeight = '700';
+          tdDevice.textContent = rec.device;
+          tr.appendChild(tdDevice);
 
-            const tdDevice = document.createElement('td');
-            tdDevice.style.fontWeight = '700';
-            tdDevice.textContent = rec.device;
-            tr.appendChild(tdDevice);
+          const tdProc = document.createElement('td');
+          tdProc.textContent = rec.procedure;
+          tr.appendChild(tdProc);
 
-            const tdProc = document.createElement('td');
-            tdProc.textContent = rec.procedure;
-            tr.appendChild(tdProc);
+          const tdStaff = document.createElement('td');
+          tdStaff.textContent = rec.staff;
+          tr.appendChild(tdStaff);
 
-            if (idx === 0) {
-              const tdEng = document.createElement('td');
-              tdEng.rowSpan = span;
-              tdEng.style.textAlign = 'center';
-              tdEng.style.fontWeight = '800';
-              tdEng.style.lineHeight = '1.4';
-              inspectors.forEach((name, i) => {
-                const line = document.createElement('div');
-                line.textContent = i < inspectors.length - 1 ? `${name}،` : name;
-                tdEng.appendChild(line);
-              });
-              tr.appendChild(tdEng);
-            }
-
-            const tdStaff = document.createElement('td');
-            tdStaff.textContent = rec.staff;
-            tr.appendChild(tdStaff);
-
-            tbody.appendChild(tr);
-          });
+          tbody.appendChild(tr);
         });
 
         table.appendChild(tbody);
         section.appendChild(table);
+
+        const inspectorsList = getUniqueInspectorsForGroup(group.items);
+        const footerLine = document.createElement('div');
+        footerLine.className = 'print-inspectors-footer';
+        footerLine.textContent = `القائم بالمرور: ${inspectorsList.join('، ')}`;
+        section.appendChild(footerLine);
+
         container.appendChild(section);
       });
     }
