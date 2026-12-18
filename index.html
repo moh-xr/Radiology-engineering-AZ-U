@@ -53,8 +53,6 @@
       font-size: 15px;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
     }
 
     @media (min-width: 640px) {
@@ -70,12 +68,35 @@
         radial-gradient(circle at 88% 0%, rgba(10, 77, 140, 0.055), transparent 45%),
         radial-gradient(circle at 12% 16%, rgba(0, 109, 132, 0.06), transparent 48%);
       color: #0A1628;
-      max-width: 100%;
-      overflow-x: hidden;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
       font-variant-numeric: tabular-nums;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* هيدر ثابت فوق المحتوى بتأثير Liquid Glass شفاف */
+    .liquid-fixed-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.52) 100%);
+      backdrop-filter: saturate(210%) blur(22px);
+      -webkit-backdrop-filter: saturate(210%) blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 28px -10px rgba(10, 22, 40, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    /* مسافة علوية تعوض ارتفاع الهيدر الثابت لكي يمر المحتوى تحته عند التمرير */
+    .fixed-header-spacer {
+      padding-top: 7.4rem;
+    }
+
+    @media (min-width: 640px) {
+      .fixed-header-spacer {
+        padding-top: 8.6rem;
+      }
     }
 
     /* عرض الشعار في المنتصف بدون أي حواف أو إطارات أو ظلال */
@@ -125,12 +146,6 @@
       min-height: 1.35em;
       display: flex;
       align-items: center;
-    }
-
-    .frosted-bar {
-      background-color: rgba(255, 255, 255, 0.84);
-      backdrop-filter: saturate(180%) blur(18px);
-      -webkit-backdrop-filter: saturate(180%) blur(18px);
     }
 
     /* طبقة بلور خفيفة جداً وشفافة حول نافذة الاختيار لتبيان الصفحة خلفها برفق */
@@ -316,6 +331,9 @@
           <img id="hospital-login-logo" src="azhar-logo.jpeg" alt="شعار جامعة الأزهر"
             class="emblem-free-logo"
             onerror="this.style.display='none'; document.getElementById('hospital-logo-fallback').classList.remove('hidden');" />
+          <span id="hospital-logo-fallback" class="hidden text-base font-extrabold text-clinical-accent">
+            جامعة الأزهر
+          </span>
         </div>
         <h1 class="text-base sm:text-xl font-extrabold text-clinical-ink"> مرور أجهزة الأشعة </h1>
         <p class="text-xs sm:text-sm text-clinical-muted font-semibold"> الإدارة الهندسية - تسجيل الدخول </p>
@@ -363,12 +381,12 @@
   <!-- ===================================================================== -->
   <div id="main-app-wrapper" class="hidden min-h-screen flex flex-col w-full">
 
-    <!-- الشريط العلوي -->
-    <header class="frosted-bar border-b border-clinical-line/90 text-clinical-ink sticky top-0 z-30 no-print w-full">
+    <!-- الهيدر الثابت الزجاجي (Liquid Glass) -->
+    <header class="liquid-fixed-header text-clinical-ink no-print w-full">
       <div class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 space-y-2.5 sm:space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-clinical-accentSoft border border-clinical-accent/20 text-clinical-accent flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/70 border border-white/85 text-clinical-accent flex items-center justify-center shrink-0">
               <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
@@ -380,13 +398,13 @@
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-clinical-line text-[11px] sm:text-xs font-bold text-clinical-ink" title="حالة الحفظ والمزامنة">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 border border-white/85 text-[11px] sm:text-xs font-bold text-clinical-ink" title="حالة الحفظ والمزامنة">
               <span id="sync-status-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400"></span>
               <span id="sync-status-label">محلي</span>
             </div>
 
             <button type="button" id="logout-btn"
-              class="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-white hover:bg-clinical-silver/70 border border-clinical-line text-[11px] sm:text-xs font-extrabold text-clinical-ink transition cursor-pointer">
+              class="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-white/75 hover:bg-white/95 border border-white/85 text-[11px] sm:text-xs font-extrabold text-clinical-ink transition cursor-pointer">
               <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-clinical-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
@@ -396,9 +414,9 @@
         </div>
 
         <!-- التبويبات الرئيسية (شاشتان فقط) -->
-        <nav class="grid grid-cols-2 gap-1 bg-clinical-silver/85 p-1 rounded-xl sm:rounded-2xl border border-clinical-line" role="tablist">
+        <nav class="grid grid-cols-2 gap-1 bg-white/50 p-1 rounded-xl sm:rounded-2xl border border-white/75" role="tablist">
           <button type="button" id="nav-tab-entry" data-tab="entry"
-            class="tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold bg-white text-clinical-ink shadow-2xs border border-clinical-line/70 transition cursor-pointer">
+            class="tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold bg-white/90 text-clinical-ink shadow-2xs border border-white/80 transition cursor-pointer">
             تسجيل المرور
           </button>
           <button type="button" id="nav-tab-list" data-tab="list"
@@ -413,7 +431,7 @@
     <div id="toast-area" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- المحتوى الرئيسي -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-6 lg:py-8">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 fixed-header-spacer pb-6 sm:pb-8">
 
       <!-- =============================================================== -->
       <!-- الشاشة الأولى: تسجيل المرور (قائمة زجاجية في وسط الشاشة) -->
@@ -1596,10 +1614,10 @@
       const listBtn = document.getElementById('nav-tab-list');
 
       if (isEntry) {
-        entryBtn.className = 'tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold bg-white text-clinical-ink shadow-2xs border border-clinical-line/70 transition cursor-pointer';
+        entryBtn.className = 'tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold bg-white/90 text-clinical-ink shadow-2xs border border-white/80 transition cursor-pointer';
         listBtn.className = 'tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold text-clinical-muted hover:text-clinical-ink transition cursor-pointer';
       } else {
-        listBtn.className = 'tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold bg-white text-clinical-ink shadow-2xs border border-clinical-line/70 transition cursor-pointer';
+        listBtn.className = 'tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold bg-white/90 text-clinical-ink shadow-2xs border border-white/80 transition cursor-pointer';
         entryBtn.className = 'tab-btn py-2 sm:py-2.5 lg:py-3 px-2.5 sm:px-4 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold text-clinical-muted hover:text-clinical-ink transition cursor-pointer';
         renderRecordsTable();
         renderPrintSections();
